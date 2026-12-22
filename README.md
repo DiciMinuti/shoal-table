@@ -1,47 +1,49 @@
-# Shoal
+# Catan Companion
 
-**[Open Shoal](https://shoal-table.vercel.app/)** · [First game and paper markers (PDF)](https://shoal-table.vercel.app/first-game.pdf) · [Official rules](https://www.catan.com/understand-catan/game-rules)
+A bilingual companion for 3–4 friends around a physical island. It started with a 3D printer and a board that was missing its cards and dice. Keep resources, construction and trading on the table. Use your phone for the development deck, rolls, turns and scores.
 
-Shoal is an unofficial phone companion for playing CATAN around a physical board. It started with a 3D print and a missing deck of cards. Put the pieces on the table and let the phones handle the bookkeeping.
+[Guía en español](docs/partida.md) · [Diseño e ilustración](docs/diseno.md) · [Arquitectura y pruebas](docs/arquitectura.md)
 
-![Illustrated harbor, field and mountain landscape](public/shore.webp)
+![The road through the valley, a knight carrying a banner and a windmill](docs/illustrations.webp)
 
-## Your first table
+## Play a turn
 
-1. Set out a base-game island for 3–4 players. You need land, numbers, harbors, a robber and each color’s roads, settlements and cities. Leave the ships in the box.
-2. Choose **Host a table**. Have friends scan the QR code in clockwise order, or choose **Share one phone** and enter names together. A six-character code works too.
-3. Place two settlement and road pairs per player, going around once and then in reverse. The host enters the resources touching each second settlement. The in-app guide links to the beginner layout.
-4. Roll on the active phone. Everyone checks the board. The roller enters all payouts, with one card per settlement and two per city. Then trade, build and end the turn. Shoal tracks spending, development cards, the robber exchange, army size and the race to ten points.
-5. The host assigns the longest road after inspecting the board. Check placement, harbor discounts and robber eligibility together. The host can undo the last move, but people may already have seen a card or roll.
+1. Open **How to play → Try a turn**. This private example starts with three cards. Its first roll demonstrates the robber. Leave at any time.
+2. For a real game, choose **Create temporary table**. Pass the link around the table or have each guest scan the QR code in clockwise order. The host starts. Everyone uses their own phone.
+3. For a QR you can leave in the box, choose **Create permanent table**. Save or print it now. Nobody joins until someone opens the invitation and enters a name. The first player to do this hosts the new session.
+4. Tap the dice to roll. Collect resources on the physical board. After rolling, tap the deck to buy a random card, then confirm the physical payment. Tap a card to read it. Older action cards can also be played before rolling.
+5. Tap a player to check scores. The host records points from settlements and cities, awards the longest route and confirms the win. The app counts played knights and private victory points.
 
-## Connections and privacy
+**Keep the host tab open.** Use the same device, browser profile and site address to reconnect. The host stores a local save including all hands. Guests receive the public state and their own hand. Play with a host you trust.
 
-No account or game database. The host runs the table and keeps a local save including all hands, the draw pile, seat keys and the previous move. Guests receive public totals and their own cards. This design assumes a trusted host. It cannot prevent cheating by someone controlling the host device.
+## Run locally
 
-Use nicknames, keep the code within your group and keep the host screen open. One table is saved per browser profile. Resume on the same device and browser. If a player loses their saved seat, the host can switch to one phone in the table menu. Forgetting the table removes that device’s save.
-
-PeerJS Cloud introduces devices over the internet. WebRTC carries game messages, with network traversal services where available. Devices and service providers can see network metadata. Some networks block peer connections. Try the same Wi-Fi, then use one phone if needed. Shared-phone play works without a connection once loaded. There is no remote board, matchmaking, expansion support or recovery service.
-
-## Develop
-
-Use Node.js 24 and npm. Run these from the repository root.
+Use Node.js 24 and npm. The checked-in art is ready to use.
 
 ```sh
 npm ci
-npm test
-npm run build
 npm run dev
 ```
 
-Serve the generated `dist/` directory on a static HTTPS host. The QR code uses the current origin. For multi-device development, use a reachable address and a trusted network. Deploy at the root of your domain. Update the social preview URL in index.html for your own host.
+For phones on one trusted Wi-Fi network, run `npm run lan`. Open the **Network** URL printed by Vite on the host device before creating the invitation. Keep that command running. A QR created at `localhost` or `127.0.0.1` points each phone back to itself. For a reusable printed QR, choose an address that will stay the same.
 
-- `src/table.ts` defines the deck, moves, scoring and seat-specific views.
-- `src/session.ts` owns the host save, reconnection, message routing and stale action checks.
-- `src/App.tsx` contains the mobile screens and game guide.
-- `test/` covers the rules, private views and a full one-phone turn in a simulated document.
+## Build and test
 
-Contributions are welcome. For a rules change, include a test and describe the physical situation. Avoid submitting third-party game artwork or rulebook text.
+```sh
+npx playwright install chromium webkit
+npm run check
+```
 
-## Credits
+- `npm test` covers the deck, dice, scoring, privacy and session transitions.
+- `npm run test:e2e` opens isolated Chromium and WebKit contexts. It tests scanning actual QR images, joining, playing, reloading, finishing and playing again.
+- `npm run build` type-checks and writes a static site to `dist/`. Serve that directory at the root of an HTTPS origin. The production build uses PeerJS signaling and WebRTC. Devices may expose network metadata to each other and to connection services. Some networks block peer connections.
+- `npm run lan` creates a separate `dist-lan/` build that uses the included same-origin relay. Use it only on a trusted local network.
+- `npm run art` redraws the original illustrations, icon and textures locally. The drawing sources are in [art](art/). No image service or model is involved.
 
-MIT licensed project by Diego Mínguez de León. Independent fan utility, unaffiliated with CATAN GmbH or its publishers. CATAN belongs to its respective owners. Original coastal illustration generated with OpenAI. The site uses DM Sans, Fraunces and Lucide. See [notices](public/notices.txt) and package licenses.
+There is no sign-in, persistent cloud save, board simulator, resource ledger, matchmaking or expansion support. A permanent invitation is an address. The game itself lives in the host browser. Keep the link private.
+
+## Contributing
+
+Try a change in both languages on a small phone and a desktop. Include a regression test for behavior changes. Keep the design and game notes up to date. Please contribute original assets and wording.
+
+Independent companion by Diego Mínguez de León. Unaffiliated with CATAN GmbH, CATAN Studio and their publishers. The project’s original code and artwork are available under the [MIT license](LICENSE). Trademarks, linked rulebooks and external 3D models belong to their respective owners. See [third-party notices](public/notices.txt) and the [publisher’s guidelines](https://www.catan.com/guidelines-dealing-intellectual-property-catan).

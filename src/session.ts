@@ -1,278 +1,278 @@
-import type { DataConnection, Peer } from 'peerjs'
-import { create, join, move, random, view, type Move, type Table, type View } from './table.ts'
-export const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-export const codePattern = /^[A-HJ-NP-Z2-9]{6}$/
-const newId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
-    b.toString(16).padStart(2, '0'),
-  ).join('')
-const slot = 'shoal:v1'
-export type Save = {
-  code: string
-  name: string
-  key: string
-  table?: Table
-  pass: boolean
-  previous?: Table
-}
-export function saved(): Save | null {
-  try {
-    return JSON.parse(localStorage.getItem(slot) || 'null')
-  } catch {
-    return null
-  }
-}
-export const forget = () => localStorage.removeItem(slot)
-export function openRoom(name: string, pass = false, invite = ''): Save {
-  const code = invite || Array.from({ length: 6 }, () => alphabet[random(alphabet.length)]).join('')
-  if (!codePattern.test(code) || !name.trim())
-    throw Error('Use a name and a six-character table code.')
-  const key = newId()
-  return { code, name, key, pass, table: invite ? undefined : create(code, name, key) }
-}
-export class Session {
-  peer?: Peer
-  uplink?: DataConnection
-  clients = new Map<DataConnection, string>()
-  status = 'Connecting…'
-  error = ''
+import { create, join, move, view, type Move, type View } from './table'
+import { forget, permanent, recall, remember, type Identity } from './game/rooms'
+import { transport, type Connect, type Pipe } from './game/transport'
+
+type Status = 'connecting' | 'ready' | 'offline' | 'denied' | 'closed'
+export type Snapshot = {
   v?: View
-  hidden = false
-  pending = false
-  timer?: ReturnType<typeof setTimeout>
-  generation = 0
-  constructor(
-    public save: Save,
-    public update: () => void,
-  ) {}
-  persist() {
-    try {
-      localStorage.setItem(slot, JSON.stringify(this.save))
-    } catch {
-      this.error = 'This device cannot save progress. Keep this page open.'
+  online: boolean[]
+  status: Status
+  error: string
+  pending: boolean
+  volatile: boolean
+}
+const problem = (error: unknown) => (error instanceof Error ? error.message : 'locked')
+const record = (m: unknown): m is Record<string, unknown> =>
+  !!m && typeof m === 'object' && !Array.isArray(m)
+
+// A single trusted host serializes actions. Each guest gets a private projection
+// and can only send a command for the seat authenticated on its own channel.
+export class Session {
+  readonly save: Identity
+  private connect: () => Promise<Connect>
+  private clients = new Map<Pipe, string>()
+  private uplink?: Pipe
+  private serial = 0
+  private mayOpen: boolean
+  private claiming = false
+  private timer?: ReturnType<typeof setTimeout>
+  private retry?: ReturnType<typeof setTimeout>
+  private stopWire?: () => void
+  private listeners = new Set<() => void>()
+  private state: Snapshot
+
+  constructor(save: Identity, load = transport) {
+    this.save = save
+    this.mayOpen = permanent(save.code) && !save.table && !recall(save.code)
+    this.connect = load
+    this.state = {
+      status: 'connecting',
+      online: [],
+      pending: false,
+      volatile: false,
+      error: '',
+      v: save.table ? view(save.table, 0) : undefined,
     }
   }
-  fail(e: unknown) {
-    this.pending = false
-    this.error = e instanceof Error ? e.message : String(e)
-    this.update()
+  snapshot = () => this.state
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
   }
-  stop() {
-    this.generation++
+  private update(patch: Partial<Snapshot>) {
+    this.state = { ...this.state, ...patch }
+    for (const listener of this.listeners) listener()
+  }
+  private disconnect() {
+    this.serial++
     clearTimeout(this.timer)
-    this.peer?.destroy()
-    this.peer = undefined
-    this.uplink = undefined
+    clearTimeout(this.retry)
+    this.stopWire?.()
+    this.stopWire = undefined
     this.clients.clear()
+    this.uplink = undefined
   }
-  async start(attempt = 0) {
-    this.stop()
-    const gen = this.generation
-    this.error = ''
-    this.pending = false
-    if (this.save.table) {
-      this.hidden = this.save.pass && this.save.table.phase !== 'lobby'
-      this.publish()
-      if (this.save.pass) {
-        this.status = 'One phone'
-        this.update()
+  stop = () => this.disconnect()
+  start = async (attempt = 0) => {
+    this.disconnect()
+    const generation = this.serial
+    const alive = () => generation === this.serial
+    const { code, table, key, name } = this.save
+    this.update({ status: 'connecting', pending: false, error: '', online: [] })
+    const fail = (error: string) => {
+      if (!alive()) return
+      // A printed invitation is usable without its creator. Only a *new* join
+      // may open the room, and only on a definite "not found" response. A
+      // disconnected guest must never fork a running game.
+      if (this.mayOpen && error === 'missing' && !table) {
+        this.disconnect()
+        this.claiming = true
+        this.save.table = create(name, key)
+        void this.start()
         return
       }
-    }
-    this.status = 'Connecting…'
-    this.update()
-    const unavailable = () => {
-      if (gen === this.generation) {
-        this.status = 'Disconnected'
-        this.pending = false
-        this.update()
+      if (this.claiming && error === 'occupied') {
+        this.disconnect()
+        this.mayOpen = this.claiming = false
+        delete this.save.table
+        this.retry = setTimeout(() => void this.start(), 250)
+        return
       }
+      const again =
+        attempt < 2 &&
+        (error === 'offline' || error === 'missing' || (error === 'occupied' && !!table))
+      this.disconnect()
+      this.update({ status: 'offline', error, pending: false })
+      if (again) this.retry = setTimeout(() => void this.start(attempt + 1), 1250 * (attempt + 1))
     }
-    this.timer = setTimeout(() => {
-      if (gen === this.generation && !this.save.table && attempt < 1) {
-        this.start(attempt + 1)
-      } else unavailable()
-    }, 12000)
+    this.timer = setTimeout(() => fail('offline'), 13000)
     try {
-      const { Peer } = await import('peerjs')
-      if (gen !== this.generation) return
-      const id = 'shoal-v1-' + this.save.code
-      const peer = (this.peer = this.save.table
-        ? new Peer(id, { secure: true })
-        : new Peer({ secure: true }))
-      peer.on('error', (e) => {
-        if (gen !== this.generation) return
-        if (this.save.table && peer.open && e.type !== 'unavailable-id') return
-        unavailable()
-        this.fail(
-          e.type === 'peer-unavailable'
-            ? 'Can’t find the host. Check the code and keep the host screen open.'
-            : 'Connection interrupted. Try the same Wi-Fi or share one phone.',
-        )
-      })
-      peer.on('disconnected', () => {
-        if (gen === this.generation && !peer.destroyed) {
-          unavailable()
-          peer.reconnect()
-        }
-      })
-      peer.on('connection', (c) => {
-        if (!this.save.table || gen !== this.generation) {
-          c.close()
-          return
-        }
-        c.on('data', (msg) => {
-          if (gen === this.generation) this.receive(c, msg)
-        })
-        const drop = () => {
-          this.clients.delete(c)
-          this.update()
-        }
-        c.on('close', drop)
-        c.on('error', drop)
-      })
-      peer.on('open', () => {
-        if (gen !== this.generation) return
-        if (this.save.table) {
+      const open = await this.connect()
+      if (!alive()) return
+      this.stopWire = open(code, !!table, {
+        ready: () => {
+          if (!alive()) return
           clearTimeout(this.timer)
-          this.status = 'Connected'
-          this.update()
-          return
-        }
-        if (this.uplink?.open) {
-          this.status = 'Connected'
-          this.update()
-          return
-        }
-        const c = (this.uplink = peer.connect(id, { reliable: true, serialization: 'json' }))
-        const greet = () => {
-          if (!c.open || gen !== this.generation || this.status !== 'Connecting…') return
-          c.send({ name: this.save.name, key: this.save.key })
-          setTimeout(greet, 2200)
-        }
-        c.on('open', greet)
-        c.on('data', (msg: any) => {
-          if (gen !== this.generation) return
-          clearTimeout(this.timer)
-          this.pending = false
-          if (msg.error) {
-            if (!this.v) {
-              unavailable()
-              c.close()
-            }
-            this.fail(msg.error)
-            return
-          }
-          this.status = 'Connected'
-          this.v = msg
-          this.persist()
-          this.update()
-        })
-        c.on('error', unavailable)
-        c.on('close', unavailable)
+          this.mayOpen = this.claiming = false
+          this.update({ status: 'ready' })
+          this.publish()
+        },
+        open: (pipe) => {
+          if (!alive() || table) return
+          this.uplink = pipe
+          pipe.send({ op: 'enter', key, name })
+        },
+        data: (pipe, msg) => {
+          if (!alive()) return
+          if (table) this.hostReceive(pipe, msg)
+          else if (pipe === this.uplink) this.receive(msg)
+        },
+        closed: (pipe) => {
+          if (!alive()) return
+          if (!table) fail('offline')
+          else if (this.clients.delete(pipe)) this.publish()
+        },
+        fail,
       })
     } catch {
-      unavailable()
-      this.fail('Can’t connect here. Try a current browser or pass one phone.')
+      fail('offline')
     }
   }
-  receive(c: DataConnection, msg: any) {
+
+  private hostReceive(pipe: Pipe, raw: unknown) {
+    if (!record(raw)) return
     const t = this.save.table!
+    const key = this.clients.get(pipe)
     try {
-      const key = this.clients.get(c)
       if (!key) {
-        if (typeof msg.name !== 'string' || msg.name.length > 20)
-          throw Error('Use up to 20 characters.')
-        const seat = join(t, msg.name, msg.key)
-        if (!seat) throw Error('Reserved seat.')
-        this.clients.set(c, msg.key)
-        if (t.phase === 'lobby') this.save.previous = undefined
+        if (raw.op !== 'enter' || typeof raw.name !== 'string' || typeof raw.key !== 'string')
+          throw new Error('seat')
+        join(t, raw.name, raw.key)
+        for (const [old, k] of this.clients) {
+          if (k === raw.key) {
+            this.clients.delete(old)
+            old.send({ op: 'denied', error: 'duplicate' })
+          }
+        }
+        this.clients.set(pipe, raw.key)
         this.publish()
         return
       }
       const seat = t.players.findIndex((p) => p.key === key)
-      if (seat > 0 && msg.key === key) {
-        if (c.open) c.send(view(t, seat))
+      if (seat <= 0) throw new Error('seat')
+      if (raw.op === 'leave' && t.phase === 'lobby') {
+        this.apply(0, { type: 'remove', who: seat })
         return
       }
-      if (seat <= 0 || msg.version !== t.version)
-        throw Error('The table changed. Check the latest move.')
-      this.apply(seat, msg.move)
+      if (raw.op !== 'move' || raw.version !== t.version || raw.game !== t.id)
+        throw new Error('stale')
+      this.apply(seat, raw.move as Move, pipe)
     } catch (e) {
-      if (c.open) c.send({ error: e instanceof Error ? e.message : 'Check that move.' })
+      if (!key) pipe.send({ op: 'denied', error: problem(e) })
+      else this.publish(pipe, problem(e))
     }
   }
-  publish() {
+
+  private receive(raw: unknown) {
+    if (!record(raw)) return
+    if (raw.op === 'denied' || raw.op === 'close') {
+      this.disconnect()
+      if (raw.error !== 'duplicate') forget(this.save.code)
+      this.update({
+        status: raw.op === 'denied' ? 'denied' : 'closed',
+        error: String(raw.error || 'closed'),
+        v: undefined,
+        pending: false,
+      })
+      return
+    }
+    if (raw.op !== 'state' || !record(raw.view) || !Array.isArray(raw.online)) return
+    const v = raw.view as View
+    if (!Array.isArray(v.players) || !v.players[v.seat] || !Array.isArray(v.hand) || v.seat < 1)
+      return
+    if (raw.reply || !this.state.pending) clearTimeout(this.timer)
+    this.mayOpen = false
+    this.save.name = v.players[v.seat].name
+    this.update({
+      status: 'ready',
+      v,
+      online: raw.online,
+      pending: !raw.reply && this.state.pending,
+      error: String(raw.error || ''),
+      volatile: !remember(this.save),
+    })
+  }
+
+  private publish(reply?: Pipe, error = '') {
     const t = this.save.table!
-    this.persist()
-    this.v = view(t, this.save.pass ? this.nextSeat() : 0)
-    for (const [c, k] of this.clients) {
-      const i = t.players.findIndex((p) => p.key === k)
-      if (i < 1) {
-        this.clients.delete(c)
-        c.close()
-        continue
-      }
-      if (c.open) {
-        try {
-          c.send(view(t, i))
-        } catch {
-          this.clients.delete(c)
-        }
+    const present = new Set(this.clients.values())
+    const online = t.players.map((p, i) => !i || present.has(p.key))
+    this.save.name = t.players[0].name
+    const volatile = !remember(this.save)
+    for (const [pipe, key] of this.clients) {
+      const seat = t.players.findIndex((p) => p.key === key)
+      if (seat < 1) {
+        this.clients.delete(pipe)
+        pipe.send({ op: 'close', error: 'removed' })
+      } else {
+        pipe.send({
+          op: 'state',
+          view: view(t, seat),
+          online,
+          reply: reply === pipe,
+          error: reply === pipe ? error : '',
+        })
       }
     }
-    this.update()
+    this.update({ v: view(t, 0), online, volatile })
   }
-  nextSeat() {
+  private apply(seat: number, command: Move, reply?: Pipe) {
     const t = this.save.table!
-    return t.offer?.to ?? (t.phase === 'discard' ? t.players.findIndex((p) => p.owed) : t.turn)
+    if (command?.type === 'start' && t.players.some((_, i) => !this.state.online[i]))
+      throw new Error('absent')
+    this.save.table = move(t, seat, command)
+    this.publish(reply)
   }
-  apply(seat: number, m: Move) {
-    const t = this.save.table!
-    const next = move(t, seat, m)
-    this.save.previous = t.phase === 'lobby' ? undefined : t
-    this.save.table = next
-    if (this.save.pass && this.nextSeat() !== seat) this.hidden = true
+  send = (m: Move) => {
+    const { v, pending, status } = this.state
+    if (!v || pending || status !== 'ready') return
+    this.update({ error: '' })
+    try {
+      if (this.save.table) this.apply(0, m)
+      else if (this.uplink) {
+        this.update({ pending: true })
+        this.timer = setTimeout(() => void this.start(), 10000)
+        this.uplink.send({ op: 'move', version: v.version, game: v.id, move: m })
+      }
+    } catch (e) {
+      this.update({ error: problem(e), pending: false })
+    }
+  }
+  clearError = () => this.update({ error: '' })
+
+  // If a former guest was absent when the last game closed, their browser
+  // still holds a seat. Never promote it on a transient disconnection. After
+  // an explicit request, try the old host once more before claiming the code.
+  reopenInvitation = () => {
+    if (
+      this.save.table ||
+      this.state.v ||
+      !permanent(this.save.code) ||
+      this.state.status !== 'offline' ||
+      this.state.error !== 'missing'
+    )
+      return
+    this.mayOpen = true
+    void this.start()
+  }
+  // Rematches in a permanent room use new deck/session IDs, keeping only seats.
+  rematch = () => {
+    const { table, code, key, name } = this.save
+    if (table?.phase !== 'won' || !permanent(code)) return
+    const fresh = create(name, key)
+    for (const player of table.players.slice(1)) join(fresh, player.name, player.key)
+    this.save.table = fresh
     this.publish()
   }
-  send(m: Move) {
-    this.error = ''
-    try {
-      if (this.save.table) this.apply(this.v!.seat, m)
-      else {
-        if (!this.uplink?.open || this.pending) throw Error('Reconnect to the table first.')
-        this.pending = true
-        this.uplink.send({ version: this.v!.version, move: m })
-        this.update()
-        clearTimeout(this.timer)
-        this.timer = setTimeout(() => {
-          if (this.pending) {
-            this.pending = false
-            this.status = 'Disconnected'
-            this.update()
-          }
-        }, 10000)
-      }
-    } catch (e) {
-      this.fail(e)
+  close = () => {
+    if (this.save.table) {
+      for (const c of this.clients.keys()) c.send({ op: 'close' })
+    } else if (this.state.v?.phase === 'lobby') {
+      this.uplink?.send({ op: 'leave' })
     }
-  }
-  add(name: string) {
-    try {
-      join(this.save.table!, name, newId())
-      this.error = ''
-      this.publish()
-    } catch (e) {
-      this.fail(e)
-    }
-  }
-  undo() {
-    if (!this.save.previous || !this.save.table) return
-    this.save.previous.version = this.save.table.version + 1
-    this.save.table = this.save.previous
-    this.save.previous = undefined
-    this.hidden = this.save.pass
-    this.error = ''
-    this.publish()
+    forget(this.save.code)
+    this.stop()
   }
 }

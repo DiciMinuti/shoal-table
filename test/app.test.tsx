@@ -1,72 +1,142 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
-import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { App } from '../src/App.tsx'
-import { saved } from '../src/session.ts'
+import { Home } from '../src/components/Home'
+import { preferred } from '../src/locale'
+import {
+  cleanCode,
+  guest,
+  host,
+  makeCode,
+  permanent,
+  printableCode,
+  recall,
+  remember,
+  validCode,
+} from '../src/game/rooms'
+import { Session } from '../src/session'
+import type { Handlers, Connect, Pipe } from '../src/game/transport'
+import { newKey, type View } from '../src/table'
+import { paint } from '../src/game/dice-paint'
 
-test('home can render without a room or network', () => {
-  Object.assign(globalThis, { location: { search: '' } })
-  const html = renderToStaticMarkup(<App />)
-  assert.match(html, /Host a table/)
-  assert.match(html, /Join a table/)
-  assert.match(html, /Share one phone/)
-})
-test('one phone can set up seats, deal, roll, end the turn and cover the hand', async () => {
-  const dom = new JSDOM('<div id="root"></div>', { url: 'https://example.test' })
-  const { window } = dom,
-    { document, location, history, localStorage } = window
-  Object.assign(globalThis, {
-    window,
-    document,
-    location,
-    history,
-    localStorage,
-    IS_REACT_ACT_ENVIRONMENT: true,
-  })
-  const { createRoot } = await import('react-dom/client')
-  const root = createRoot(document.getElementById('root')!)
-  const click = (label: string) =>
-    act(async () => {
-      const b = Array.from(document.querySelectorAll('button')).find(
-        (b) => b.textContent.includes(label) || b.getAttribute('aria-label') === label,
-      )
-      assert.ok(b, 'missing ' + label)
-      assert.ok(!b.disabled)
-      b.click()
-    })
-  const name = (value: string) =>
-    act(async () => {
-      const input = document.querySelector('input')!
-      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(
-        input,
-        value,
-      )
-      input.dispatchEvent(new window.Event('input', { bubbles: true }))
-    })
-  await act(async () => root.render(<App />))
-  await click('Share one phone')
-  await name('Ada')
-  await click('Create table')
-  for (const n of ['Ivo', 'Bea']) {
-    await name(n)
-    await click('Add player')
-  }
-  await click('Start setup')
-  await click('Add Lumber · Ada')
-  await click('Add Brick · Ada')
-  await click('Deal 2 cards')
-  await click('Roll dice')
-  if (saved()?.table?.phase === 'rob') await click('No eligible neighbor')
-  else await click('Nobody collects')
-  await click('Road')
-  assert.equal(saved()?.table?.players[0].roads, 3)
-  await click('End turn')
-  assert.match(document.body.textContent, /Pass to Ivo/)
-  assert.doesNotMatch(document.body.textContent, /Your hand/)
-  await click('Show my hand')
-  assert.match(document.body.textContent, /Your turn, Ivo/)
-  await act(async () => root.unmount())
+test('Four peer menu options, in design order, with no preferred action', () => {
+  const html = renderToStaticMarkup(<Home choose={() => {}} />)
+  const dom = new JSDOM(html)
+  const buttons = [...dom.window.document.querySelectorAll('nav button')]
+  assert.deepEqual(
+    buttons.map((b) => b.textContent),
+    ['Cómo jugar', 'Crear mesa permanente', 'Crear mesa temporal', 'Unirme a una mesa'],
+  )
+  assert.equal(new Set(buttons.map((b) => b.className)).size, 1)
   dom.window.close()
+})
+test('Explicit choice precedes ordered browser language preferences', () => {
+  assert.equal(preferred(null, ['es-MX']), 'es')
+  assert.equal(preferred('en', ['es-ES']), 'en')
+  assert.equal(preferred(null, ['fr', 'es-AR', 'en']), 'es')
+  assert.equal(preferred(null, ['en-AU', 'es-ES']), 'en')
+  assert.equal(preferred('es', ['de']), 'es')
+})
+test('Permanent codes are generated without creating a host, seat or stored table', () => {
+  const dom = new JSDOM('', { url: 'https://test.invalid/' })
+  const store = dom.window.localStorage
+  Object.assign(globalThis, { localStorage: store })
+  for (const permanentRoom of [true, false]) {
+    const code = makeCode(permanentRoom)
+    assert.equal(permanent(code), permanentRoom)
+    assert.ok(validCode(code))
+    assert.equal(cleanCode(printableCode(code).toLowerCase()), code)
+    assert.equal(store.length, 0)
+  }
+  for (const value of ['ABC', '012345', 'ABCDEFG', 'ABCDEFGZ4', '145XFA', 'A/O=GG']) {
+    assert.ok(!validCode(value))
+    assert.throws(() => guest(value, 'Paz'))
+  }
+  const saved = host('Luis')
+  remember(saved)
+  assert.deepEqual(recall(), saved)
+  store.clear()
+  dom.window.close()
+  Reflect.deleteProperty(globalThis, 'localStorage')
+})
+test('The actual front face of each die has the announced number of pips', () => {
+  // The painter draws two axis-aligned shadows and then projected circular pips.
+  // The face pointing towards the viewer has a much wider projected minor axis.
+  for (let value = 1; value <= 6; value++) {
+    const front: number[] = []
+    const noop = () => {}
+    const gradient = () => ({ addColorStop: noop })
+    const ctx = {
+      canvas: { width: 720, height: 504 },
+      save: noop,
+      restore: noop,
+      translate: noop,
+      scale: noop,
+      createRadialGradient: gradient,
+      createLinearGradient: gradient,
+      fillRect: noop,
+      clearRect: noop,
+      lineTo: noop,
+      beginPath: noop,
+      closePath: noop,
+      fill: noop,
+      stroke: noop,
+      ellipse: (_x: number, _y: number, major: number, minor: number) => {
+        if (minor / major > 0.75) front.push(1)
+      },
+    }
+    paint(ctx as unknown as CanvasRenderingContext2D, [value, value], 1)
+    assert.equal(front.length, 2 * value)
+  }
+})
+test('The host rejects stale moves, a forged seat and guest score changes', async () => {
+  let handlers!: Handlers
+  const load = async (): Promise<Connect> => (_code, _host, events) => {
+    handlers = events
+    events.ready()
+    return () => {}
+  }
+  const save = host('A')
+  const game = new Session(save, load)
+  await game.start()
+  let response!: { view: View; error: string }
+  const first: Pipe = {
+    send: (m) => {
+      response = m as typeof response
+    },
+    close() {},
+  }
+  const second: Pipe = { send() {}, close() {} }
+  handlers.data(first, { op: 'enter', name: 'B', key: newKey() })
+  handlers.data(second, { op: 'enter', name: 'C', key: newKey() })
+  game.send({ type: 'start', first: 0 })
+  const fromGuest = (move: unknown) => ({
+    op: 'move',
+    move,
+    version: response.view.version,
+    game: response.view.id,
+    seat: 0,
+  })
+  handlers.data(first, fromGuest({ type: 'scores', board: [2, 12, 2], road: null, finish: true }))
+  assert.equal(response.error, 'host')
+  handlers.data(first, fromGuest({ type: 'roll' }))
+  assert.equal(response.error, 'wait')
+  game.send({ type: 'roll' })
+  game.send({ type: 'end' })
+  const request = fromGuest({ type: 'roll' })
+  handlers.data(first, request)
+  assert.equal(response.view.phase, 'actions')
+  handlers.data(first, request)
+  assert.equal(response.error, 'stale')
+  const purchase = fromGuest({ type: 'buy' })
+  handlers.data(first, purchase)
+  handlers.data(first, purchase)
+  assert.equal(response.view.hand.length, 1)
+  assert.equal(game.snapshot().v?.hand.length, 0)
+  assert.equal(response.view.remaining, 24)
+  assert.equal(response.error, 'stale')
+  handlers.closed(first)
+  assert.deepEqual(game.snapshot().online, [true, false, true])
+  game.stop()
 })

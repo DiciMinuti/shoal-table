@@ -1,15 +1,23 @@
 {
-  "name": "shoal-table",
+  "name": "catan-companion",
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "MIT",
   "private": true,
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "tsx --test test/*.test.ts test/*.test.tsx"
+    "test": "tsx --test test/*.test.ts test/*.test.tsx",
+    "preview": "vite preview",
+    "lan": "npm run build:lan && vite preview --mode lan --host 0.0.0.0",
+    "test:e2e": "playwright test",
+    "art": "node art/materials.mjs && node art/plates.mjs",
+    "check": "npm test && npm run build && npm run test:e2e",
+    "format": "prettier --write src server art test e2e vite.config.ts playwright.config.ts",
+    "build:lan": "vite build --mode lan"
   },
   "dependencies": {
+    "@fontsource-variable/crimson-pro": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",
     "lucide-react": "^1.95.0",
@@ -19,15 +27,22 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@playwright/test": "^1.58.2",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
     "jsdom": "^29.1.1",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "ws": "^8.23.4"
   }
 }
