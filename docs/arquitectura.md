@@ -42,6 +42,12 @@ El anfitrión baraja mediante Fisher–Yates y obtiene valores aleatorios con `c
 
 La partida alterna entre espera, tirada, acciones y victoria. Solo se puede comprar después de tirar. Las cartas de acción se usan desde un turno posterior a su compra, con un máximo de una por turno. Los puntos se contabilizan al recibir la carta. Cada edificio se reparte una sola vez. La ruta más larga la comprueba el grupo en el tablero y la anota el anfitrión. El ejército se calcula con los caballeros usados. La revancha de una mesa permanente conserva a las personas y crea un mazo y una partida nuevos.
 
+## Publicación
+
+El proyecto `shoal-table` de Vercel está conectado a `DiciMinuti/shoal-table` en GitHub. Al subir cambios a `origin/main`, Vercel compila la aplicación con Vite y publica el resultado en [shoal-table.vercel.app](https://shoal-table.vercel.app/). Esta dirección se mantiene entre versiones para que sigan funcionando los QR impresos y los datos guardados en el navegador.
+
+Ejecuta `npm run check` antes de subir los cambios. Las pruebas de GitHub Actions y la publicación de Vercel se ejecutan por separado. Al terminar, comprueba que la publicación de producción corresponde al mismo commit que `origin/main`. Si la compilación falla, revisa el registro de Vercel y corrige el problema en el repositorio. La web sigue sirviendo la última compilación válida.
+
 ## Verificación
 
 Usa Node.js 24 y ejecuta estos comandos desde el repositorio.

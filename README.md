@@ -2,6 +2,8 @@
 
 A bilingual companion for 3–4 friends around a physical island. It started with a 3D printer and a board that was missing its cards and dice. Keep resources, construction and trading on the table. Use your phone for the development deck, rolls, turns and scores.
 
+[Open Catan Companion](https://shoal-table.vercel.app/) · [How to play](https://shoal-table.vercel.app/#guide)
+
 [Guía en español](docs/partida.md) · [Diseño e ilustración](docs/diseno.md) · [Arquitectura y pruebas](docs/arquitectura.md)
 
 ![The road through the valley, a knight carrying a banner and a windmill](docs/illustrations.webp)
@@ -45,5 +47,7 @@ There is no sign-in, persistent cloud save, board simulator, resource ledger, ma
 ## Contributing
 
 Try a change in both languages on a small phone and a desktop. Include a regression test for behavior changes. Keep the design and game notes up to date. Please contribute original assets and wording.
+
+Vercel builds production directly from `main` on GitHub. Run `npm run check` before pushing. Use the stable site address above for printed invitations, since individual deployment URLs stay on a particular version.
 
 Independent companion by Diego Mínguez de León. Unaffiliated with CATAN GmbH, CATAN Studio and their publishers. The project’s original code and artwork are available under the [MIT license](LICENSE). Trademarks, linked rulebooks and external 3D models belong to their respective owners. See [third-party notices](public/notices.txt) and the [publisher’s guidelines](https://www.catan.com/guidelines-dealing-intellectual-property-catan).
