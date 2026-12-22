@@ -21,6 +21,7 @@ import { useLocale, useText } from './locale'
 
 const Game = lazy(() => import('./game/Game'))
 const Practice = lazy(() => import('./game/Practice'))
+const Bay = lazy(() => import('./bay/Bay'))
 
 type Route = { hash: string; identity?: Identity }
 function route(hash = location.hash): Route {
@@ -67,7 +68,12 @@ export function App() {
           back={() => go(hash === '#guide' ? '' : '#guide')}
           showPrint={() => go('#print')}
           practice={() => go('#practice')}
+          bay={() => go('#bay')}
         />
+      ) : hash === '#bay' ? (
+        <Suspense fallback={<Loading />}>
+          <Bay back={() => go('#guide')} />
+        </Suspense>
       ) : hash === '#practice' ? (
         <Suspense fallback={<Loading />}>
           <Practice back={() => go('#guide')} />

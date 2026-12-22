@@ -62,6 +62,7 @@ test('One unranked menu, official PDF first and remembered language', async ({ p
   await expect(content.locator('.stack .btn')).toHaveText([
     'Reglamento oficial del juego',
     'Turno de prueba',
+    'Practicar con bots',
     'Imprimir tablero y recursos',
   ])
   await expect(first).toHaveAttribute('href', /^https:\/\/devirinvestments.+\.pdf$/)
@@ -70,6 +71,7 @@ test('One unranked menu, official PDF first and remembered language', async ({ p
   await expect(content.locator('.stack .btn')).toHaveText([
     'Official game rules',
     'Practice turn',
+    'Practice with bots',
     'Print board and resources',
   ])
   await expect(first).toHaveAttribute('href', /^https:\/\/www\.catan\.com.+\.pdf$/)

@@ -17,7 +17,7 @@ Conservar el orden y el mismo peso visual de las cuatro acciones. Todas comparte
 
 Los menús secundarios siguen una columna centrada, incluso en escritorio. **Volver** está arriba a la izquierda, dentro del panel, con flecha y texto. El idioma se mantiene fuera. A continuación van la ilustración o el QR, una descripción breve y los botones. Evitar divisores, columnas auxiliares y títulos redundantes.
 
-- **Cómo jugar** muestra el libro y explica qué se pone en la mesa y qué hace el móvil. Los botones, en orden, son **Reglamento oficial del juego**, **Turno de prueba** e **Imprimir tablero y recursos**. El primer botón abre el PDF en el idioma seleccionado.
+- **Cómo jugar** muestra el libro y explica qué se pone en la mesa y qué hace el móvil. Los botones, en orden, son **Reglamento oficial del juego**, **Turno de prueba**, **Practicar con bots** e **Imprimir tablero y recursos**. El primer botón abre el PDF en el idioma seleccionado.
 - **Invitación** muestra el QR, su código de respaldo, una explicación, **Compartir enlace** y **Exportar QR**. Se comparte la dirección para entrar. La dirección del generador sirve para recuperar la lámina. La permanente puede crearse e imprimirse sin participantes.
 - **Unirme** muestra el último nombre usado en ese navegador o propone uno de doce apodos por idioma. Cambiar entre ES y EN solo cambia las sugerencias. Se respeta el nombre escrito incluso antes de entrar y después se puede editar con el lápiz en la sala. Si falta el enlace también pide el código.
 
@@ -28,6 +28,14 @@ El marco de madera agrupa las personas por orden de turno. Cada nombre abre el m
 El tapete separa los objetos de juego. Los dados se tocan para tirar y el mazo para comprar. La cifra del mazo corresponde a las cartas que quedan. Se evita repetir la acción de compra en otro botón. Las cartas se presentan en abanico y se amplían al tocarlas. El control de terminar turno ocupa una franja discreta debajo.
 
 La animación de un siete muestra al ladrón, destellos y un recordatorio de la jugada física. Se puede cerrar de inmediato. Respetar la preferencia del dispositivo de reducir el movimiento. En pantallas apaisadas de poca altura, los dados y la mano comparten la misma superficie para aprovechar el espacio.
+
+## Bahía de faros
+
+La práctica individual usa una carta náutica con 22 islas, dos mercados y cuatro barcos. El mapa ocupa dos tercios de la pantalla en escritorio. El tercio derecho conserva el tapete con los dados, el mazo y la mano. En móvil vertical, el mapa queda arriba y el tapete debajo. El marcador y las acciones nunca requieren arrastrar piezas.
+
+El contorno dorado señala los destinos posibles. La ficha redonda se ilumina cuando produce una isla con puerto o faro. La pista añade un marcador con la posición de destino. Cada isla abre su propia descripción y permite confirmar la acción. El color de las velas identifica al capitán y su símbolo ayuda a distinguirlo. La bitácora recuerda los recursos que recibe el jugador durante los turnos ajenos.
+
+`art/islands.mjs` dibuja el mar y los relieves con el mismo pincel que las cartas. El borde de arena enmarca los bosques, canteras, sembrados, pastos y colinas. Los mercados tienen muelles y una torre. Ejecuta `npm run art:bay` para regenerar solo esas ilustraciones. Los barcos, puertos, faros y recursos son piezas SVG definidas en `src/bay/Tokens.tsx`. La interfaz mueve las piezas sin redibujar el terreno.
 
 ## Color y originales
 

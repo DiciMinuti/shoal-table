@@ -1,0 +1,1352 @@
+.bay {
+  --rail:
+    linear-gradient(90deg, #451d14ba, #6d361fa3 50%, #3b190fba),
+    url('/art/wood.webp') center / 550px, #643923;
+  --pad: clamp(14px, 2.2vw, 44px);
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 580px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--rail);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(344px, 1fr);
+  color: #ffefd1;
+  isolation: isolate;
+}
+.bay .fleet-0 {
+  --sail: #f24425;
+}
+.bay .fleet-1 {
+  --sail: #40a5fe;
+}
+.bay .fleet-2 {
+  --sail: #ffbb25;
+}
+.bay .fleet-3 {
+  --sail: #fdf2d9;
+}
+.boat,
+.outpost {
+  color: var(--sail);
+  filter: drop-shadow(0 2px 2px #091a29a8);
+}
+.bay-icon,
+.chart-help {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--cream);
+}
+.bay-icon svg,
+.chart-help svg {
+  width: 23px;
+  height: 23px;
+}
+.bay-icon[aria-pressed='true'],
+.bay-icon:hover,
+.chart-help:hover {
+  background: #ffdf9940;
+  color: white;
+}
+.chart {
+  display: grid;
+  grid-template-rows: clamp(68px, 9dvh, 94px) minmax(0, 1fr) clamp(53px, 7dvh, 72px);
+  min-height: 0;
+  min-width: 0;
+}
+.bay-head,
+.bay-status {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1vw, 18px);
+  padding: 0 clamp(8px, 1.3vw, 26px);
+  text-shadow: 0 2px 2px #38110c57;
+}
+.captains {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+.captain {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.54vw, 10px);
+  text-align: left;
+  height: 100%;
+  min-width: 0;
+  padding: 0 clamp(3px, 0.94vw, 16px);
+}
+.captain .boat {
+  width: clamp(32px, 3.8vw, 64px);
+}
+.captain b {
+  font: 600 clamp(15px, 1.35vw, 25px)/1.2 var(--serif);
+}
+.captain small {
+  font-size: clamp(12px, 0.92vw, 18px);
+  font-weight: 600;
+  color: #f1cf9f;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.captain small svg {
+  width: 13px;
+  height: 13px;
+}
+.captain strong,
+.bay-award {
+  font: 680 clamp(19px, 1.6vw, 29px)/1 var(--serif);
+  color: #ffde86;
+}
+.captain strong {
+  margin-left: auto;
+  min-width: 1em;
+  text-align: center;
+}
+.captain[aria-current='true'],
+.captain:hover {
+  background: linear-gradient(transparent, #f8bb4d3b);
+}
+.captain[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #ffdb8d;
+  box-shadow: 0 -1px 5px #fbb55a75;
+}
+.bay-status {
+  justify-content: space-between;
+}
+.bay-record {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  font-size: clamp(14px, 1.15vw, 20px);
+}
+.bay-record svg {
+  width: 21px;
+}
+.bay-record small {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 4px;
+  font-weight: 800;
+  margin-left: 8px;
+}
+.bay-status .bay-icon {
+  position: relative;
+}
+.bay-status .bay-icon small {
+  font-size: 11px;
+  position: absolute;
+  right: -4px;
+  top: 0;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--cream);
+  padding: 0 3px;
+  border-radius: 6px;
+}
+.water {
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: #126679 url('/art/bay/sea.webp') center / cover;
+  box-shadow:
+    inset 0 0 0 2px #ffd4838a,
+    inset 0 0 35px #06192d86;
+}
+.bay-map {
+  position: relative;
+  width: min(100cqw, 148.57cqh);
+  aspect-ratio: 208/140;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.bay-round,
+.chart-help,
+.bay-rose {
+  position: absolute;
+  z-index: 4;
+}
+.chart-help {
+  right: 2%;
+  top: 3%;
+  background: #063b5085;
+}
+.chart-help svg {
+  width: 26px;
+  height: 26px;
+}
+.bay-round {
+  top: 4%;
+  left: 3.3%;
+  font: 570 clamp(14px, 2.4cqw, 30px)/1.2 var(--serif);
+  color: #fff5c3;
+  text-shadow: 0 2px 3px #00294580;
+}
+.chart-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0.53;
+  pointer-events: none;
+}
+.bay-rose {
+  bottom: 4%;
+  right: 2.1%;
+  width: 9%;
+  height: auto;
+  color: #fcf1bc86;
+  pointer-events: none;
+}
+.isle {
+  position: absolute;
+  width: 15.385%;
+  height: 24.2857%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0.58cqw 0.38cqw #042b37b0);
+  transition: filter 0.25s ease;
+}
+.isle-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 1%, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  pointer-events: auto;
+}
+.landform {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: filter 0.3s ease;
+  user-select: none;
+}
+.isle-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #fff18b;
+  clip-path: polygon(
+    50% 1%,
+    100% 25%,
+    100% 74%,
+    50% 99%,
+    0 74%,
+    0 25%,
+    50% 1%,
+    50% 6.5%,
+    5% 28%,
+    5% 71%,
+    50% 93%,
+    95% 71%,
+    95% 28%,
+    50% 6.5%
+  );
+  opacity: 0;
+}
+.isle.available {
+  filter: drop-shadow(0 0 0.45cqw #ffeb75) drop-shadow(0 0.6cqw 0.45cqw #01283fb3);
+}
+.isle.available .isle-button::after {
+  opacity: 1;
+  animation: signal 1.65s ease-in-out infinite alternate;
+}
+@keyframes signal {
+  from {
+    opacity: 0.68;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.isle.harvesting .pip {
+  background: #ffe771;
+  box-shadow: 0 0 1.25cqw #fff174;
+}
+.isle.harvesting .pip {
+  animation: payout 1s ease;
+}
+@keyframes payout {
+  35% {
+    scale: 1.24;
+    background: #fff7c0;
+  }
+}
+.isle.recommended {
+  z-index: 3;
+  filter: drop-shadow(0 0 0.45cqw #fff366);
+}
+.isle.recommended .isle-button::after {
+  background: white;
+  opacity: 1;
+}
+.map-pin {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  translate: -50% -50%;
+  padding: 2% 8%;
+  font: 750 max(12px, 2.1cqw)/1.15 var(--sans);
+  background: #831b11;
+  color: #fff9df;
+  border: 2px solid #fff9d1;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px #000b;
+}
+.map-pin::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  top: 100%;
+  border: 0.9cqw solid transparent;
+  border-top: 1.35cqw solid #fff9d1;
+}
+.squall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: inset 0 0 35px #0e1e3be0;
+  background: linear-gradient(112deg, transparent 46%, #d1e8ff40 47%, transparent 51%) repeat 0
+    0/19px 51px;
+  animation:
+    rain 0.8s linear infinite,
+    dusk 1.65s both;
+}
+@keyframes rain {
+  to {
+    background-position: -38px 102px;
+  }
+}
+@keyframes dusk {
+  from {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squall {
+    display: none;
+  }
+}
+.isle:not(.available):has(.isle-button:focus-visible) .isle-button::after,
+.isle-button:focus-visible::after {
+  opacity: 1;
+  background: white;
+}
+@media (hover: hover) {
+  .isle-button:hover:enabled {
+    transform: translateY(-0.44cqw);
+    filter: brightness(1.11);
+  }
+}
+.choosing .isle:not(.available) .landform,
+.blocked .landform {
+  filter: grayscale(0.7) brightness(0.77);
+}
+.pip {
+  position: absolute;
+  left: 50%;
+  top: 71%;
+  transform: translate(-50%, -50%);
+  width: 25.5%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fffbe0, #ffdc90);
+  color: #482010;
+  box-shadow:
+    inset 0 0 0 0.15cqw #9a5c2c,
+    inset 0 0 0 0.28cqw #fff1bd,
+    0 0.22cqw 0.4cqw #35150d90;
+  font: 720 2.65cqw/1 var(--serif);
+  letter-spacing: -0.03em;
+}
+.pip.dock {
+  width: 43%;
+  aspect-ratio: auto;
+  border-radius: 2cqw;
+  gap: 0.3cqw;
+  font-size: 1.88cqw;
+  padding: 0.46cqw 0;
+}
+.pip.dock svg {
+  width: 1.9cqw;
+  height: 1.9cqw;
+  stroke-width: 2.6;
+}
+.outpost {
+  position: absolute;
+  width: 30%;
+  top: 35%;
+  right: 10%;
+}
+.weather {
+  position: absolute;
+  width: 41%;
+  height: auto;
+  left: 24%;
+  top: 21%;
+  color: #fff4b1;
+  filter: drop-shadow(0 0.25cqw 0.15cqw #13203b);
+}
+.vessel {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 6.4%;
+  transition:
+    left 0.48s ease,
+    top 0.48s ease,
+    width 0.28s;
+}
+.vessel .boat {
+  width: 100%;
+  filter: drop-shadow(0 0 0.11cqw #fff8cc) drop-shadow(0 0.32cqw 0.22cqw #082334d9);
+}
+.vessel.underway .boat {
+  animation: bob 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 0.3cqw #fff7ce) drop-shadow(0 0.25cqw 0.26cqw #062030);
+}
+.vessel.together {
+  width: 4.25%;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4%) rotate(-3deg);
+  }
+}
+.playmat {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+  background:
+    url('/art/weave.webp') center/210px,
+    radial-gradient(ellipse at 38% 36%, #236550, #134d43 64%, #103930);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 0 24px #051f1c99,
+    -3px 0 5px #1e0e0e66;
+  border-left: 5px solid #6b3b22;
+  outline: 1px solid #e6a65885;
+  display: grid;
+  padding: clamp(12px, 2.6dvh, 32px) var(--pad);
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.43fr) auto auto;
+  grid-template-areas: 'turn' 'tools' 'hand' 'goods' 'buttons';
+  gap: clamp(8px, 1.8dvh, 23px);
+  text-align: center;
+}
+.bay-turn {
+  grid-area: turn;
+  position: relative;
+  min-width: 0;
+}
+.bay-turn h1 {
+  font: 620 clamp(24px, 8cqw, 48px)/1.1 var(--serif);
+  padding: 0 54px;
+  color: var(--cream-bright);
+  animation: rise 0.45s ease both;
+}
+.bay-turn p {
+  font-size: clamp(14px, 4cqw, 19px);
+  line-height: 1.32;
+  color: #fae3b4;
+  min-height: 2.65em;
+  display: grid;
+  place-content: center;
+  text-wrap: balance;
+  margin-top: 0.4em;
+}
+.bay-turn .hint {
+  position: absolute;
+  right: 0;
+  top: -3px;
+}
+.bay-target {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 0;
+  top: 3px;
+  gap: 4px;
+  color: #ffda8b;
+  font-size: clamp(14px, 4cqw, 20px);
+  font-weight: 700;
+}
+.bay-target svg {
+  width: 1.16em;
+  height: auto;
+}
+.bay-tools {
+  grid-area: tools;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  container-type: size;
+  --tool-size: min(54cqw, 121cqh);
+}
+.bay-tools .dice-tool {
+  flex: none;
+}
+.bay-tools .tool-label {
+  min-height: 0;
+  height: 24cqh;
+  font-size: clamp(14px, 5.4cqw, 23px);
+}
+.bay-tools .tool-label.result {
+  font-size: clamp(16px, 5.8cqw, 25px);
+}
+.bay-deck {
+  display: grid;
+  justify-items: center;
+  border-radius: 8px;
+}
+.bay-deck .stack-visual {
+  width: calc(var(--tool-size) * 0.34);
+  margin-bottom: calc(var(--tool-size) * 0.068);
+  transform: rotate(6deg);
+}
+.bay-deck b,
+.bay-held b {
+  position: absolute;
+  bottom: -10%;
+  right: -15%;
+  padding: 0 0.34em;
+  min-width: 1.77em;
+  height: 1.77em;
+  border-radius: 30px;
+  background: #ffebbe;
+  color: #562214;
+  box-shadow: 0px 3px 5px #11252680;
+  display: grid;
+  place-items: center;
+  font: 720 clamp(13px, 4cqw, 19px)/1 var(--sans);
+}
+.bay-deck b {
+  transform: rotate(-6deg);
+}
+.bay-tools .back-print {
+  border-width: clamp(1.5px, 0.6cqw, 4px);
+  border-radius: 8%;
+  box-shadow:
+    0 2px #83431c,
+    0 4px #ffeaba,
+    0 6px #9b5218,
+    0 7px #f2d89a,
+    0 10px 11px #09191894;
+}
+.bay-hand {
+  grid-area: hand;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.bay-fan {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --cw: min(39cqw, 53cqh);
+}
+.bay-fan.count-3 {
+  --cw: min(33cqw, 51cqh);
+}
+.bay-fan.count-4 {
+  --cw: min(29cqw, 50cqh);
+}
+.bay-fan.count-5 {
+  --cw: min(27cqw, 49cqh);
+}
+.bay-held {
+  position: relative;
+  width: var(--cw);
+  transition: translate 0.18s ease;
+  rotate: var(--angle);
+  translate: 0 var(--drop);
+  border-radius: 8%;
+}
+.bay-held + .bay-held {
+  margin-left: calc(-0.185 * var(--cw));
+}
+.count-4 .bay-held + .bay-held {
+  margin-left: calc(-0.32 * var(--cw));
+}
+.count-5 .bay-held + .bay-held {
+  margin-left: calc(-0.43 * var(--cw));
+}
+.bay-held b {
+  bottom: -5%;
+  right: -6%;
+  font-size: clamp(10px, 3.4cqw, 15px);
+}
+.bay-face .card-name {
+  font-size: 10cqw;
+}
+.bay-face .print-text {
+  font-size: 6.8cqw;
+  line-height: 1.06;
+}
+.empty-hand {
+  font: 530 clamp(15px, 4cqw, 20px)/1.3 var(--serif);
+  color: var(--cream);
+  text-wrap: balance;
+}
+@media (hover: hover) {
+  .bay-held:hover,
+  .bay-held:focus-visible {
+    translate: 0 -5%;
+    z-index: 2;
+  }
+  .bay-deck:enabled:hover {
+    transform: translateY(-3px);
+  }
+}
+.bay-hold {
+  grid-area: goods;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.bay-hold > div {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  grid-template-columns: auto auto;
+  column-gap: 0.3cqw;
+}
+.bay-good {
+  width: clamp(25px, 8.5cqw, 44px);
+  height: auto;
+  filter: drop-shadow(0 1px 1px #35171363);
+}
+.bay-hold b {
+  font: 700 clamp(20px, 6.1cqw, 34px)/1 var(--serif);
+  animation: rise 0.5s ease;
+}
+.bay-hold span {
+  grid-column: span 2;
+  font-size: clamp(12px, 3.45cqw, 17px);
+  font-weight: 550;
+  color: var(--cream);
+}
+@keyframes rise {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+}
+.bay-buttons {
+  grid-area: buttons;
+  display: grid;
+  gap: 10px;
+}
+.bay-buttons > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+.bay-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: clamp(44px, 6dvh, 62px);
+  color: #fff1cd;
+  font: 620 clamp(15px, 4.7cqw, 22px)/1.2 var(--serif);
+  background: #ffe5a90f;
+  border: 1px solid #ffdfa970;
+  border-radius: 12px;
+  position: relative;
+}
+.bay-buttons button svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.bay-buttons button i {
+  width: 7px;
+  height: 7px;
+  background: #ffe083;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 100%;
+}
+.bay-buttons > button {
+  font: 630 clamp(14px, 4cqw, 19px)/1 var(--sans);
+  background: #062a212e;
+  border-color: #ffe8b54f;
+}
+.bay-buttons button:disabled {
+  opacity: 0.53;
+}
+.bay-buttons button:enabled:hover,
+.bay-buttons button[aria-pressed='true'] {
+  background: #ffdf9a29;
+}
+.bay-warning {
+  position: absolute;
+  background: var(--cream);
+  color: var(--ink);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 11px;
+}
+.sheet.bay-modal[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.bay-modal > *,
+.bay-modal .close {
+  flex-shrink: 0;
+}
+.sheet.bay-modal h2,
+.sheet.bay-modal p {
+  margin: 0;
+}
+.bay-modal .tile-preview {
+  width: min(43vw, 175px, 32dvh);
+  filter: drop-shadow(0 6px 6px #651f1545);
+}
+.bay-modal .bay-face {
+  width: clamp(150px, min(64vw, calc(60dvh / 1.55)), 264px);
+  margin: 4px auto;
+  box-shadow: 0 6px 18px #52260980;
+}
+.bay-cost {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
+.bay-cost .bay-good {
+  width: 27px;
+}
+.bay-record .bay-cost .bay-good {
+  width: 22px;
+}
+.bay-record .bay-cost {
+  max-width: 28vw;
+}
+.bay-order {
+  justify-content: space-between;
+  text-align: left;
+  gap: 5px;
+  padding: 10px 12px;
+}
+.bay-order .bay-cost {
+  flex-shrink: 0;
+}
+.bay-order span:first-child {
+  white-space: normal;
+}
+.bay-order small,
+.bay-ranking small {
+  display: block;
+  font: 550 13px/1.26 var(--sans);
+  margin-top: 4px;
+  color: #764427;
+}
+.bay-order:disabled {
+  opacity: 0.78;
+}
+.harvest-picks {
+  display: flex;
+  gap: 7px;
+  max-width: 100%;
+}
+.harvest-picks .btn {
+  padding: 8px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.harvest-picks .btn svg {
+  width: 32px;
+  height: 32px;
+}
+.bay-offers,
+.bay-ranking,
+.bay-journal {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+}
+.trade-picks {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.trade-picks button {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  border-radius: 10px;
+  font: 650 clamp(11px, 3.3vw, 13px)/1.2 var(--sans);
+  padding: 7px 0;
+  border: 1px solid transparent;
+}
+.trade-picks .bay-good {
+  width: 30px;
+}
+.trade-picks button[aria-pressed='true'] {
+  color: var(--claret);
+  background: var(--cream-bright);
+  border-color: #ad643c;
+  box-shadow: 0 2px 4px #b9815b57;
+}
+.trade-picks button:disabled {
+  opacity: 0.4;
+}
+.trade-picks button:hover:enabled {
+  background: #ffdf9a;
+}
+.bay-offers button {
+  justify-content: space-between;
+}
+.bay-offers button > span:first-child {
+  margin-right: auto;
+}
+.bay-ranking > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  text-align: left;
+}
+.bay-ranking .boat {
+  width: 38px;
+  filter: drop-shadow(0 2px 2px #35171344);
+}
+.bay-ranking strong {
+  margin-left: auto;
+  font: 650 1.68rem/1 var(--serif);
+}
+.bay-award {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+  color: var(--claret);
+  font-size: 1.55rem;
+}
+.bay-journal > div {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  align-items: center;
+  font-size: 0.95rem;
+  text-align: left;
+  gap: 4px;
+}
+.bay-earned {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  grid-column: 2;
+  font-weight: 650;
+  font-size: 0.82rem;
+}
+.bay-earned .bay-good {
+  width: 23px;
+}
+.bay-guide {
+  text-align: left;
+}
+.bay-guide h3 {
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+.bay-guide p + p {
+  margin-top: 10px !important;
+}
+.sheet.bay-guide {
+  max-width: min(515px, calc(100% - 24px));
+}
+@media (max-width: 1020px) and (min-aspect-ratio: 11/10) {
+  .bay-head {
+    gap: 0;
+    padding: 0 4px;
+  }
+  .captains {
+    gap: 1px;
+  }
+  .captain {
+    gap: 3px;
+    padding: 0 4px;
+  }
+  .captain .boat {
+    width: 28px;
+  }
+  .captain strong {
+    font-size: 17px;
+  }
+}
+@media (max-width: 730px), (max-aspect-ratio: 11/10) {
+  .bay {
+    height: 100dvh;
+    min-height: 560px;
+    grid-template-columns: 100%;
+    grid-template-rows: min(calc(70vw + clamp(60px, 8dvh, 77px) + 44px), 51dvh) minmax(0, 1fr);
+    --pad: clamp(10px, 4vw, 25px);
+  }
+  .chart {
+    grid-template-rows: clamp(60px, 8dvh, 77px) minmax(0, 1fr) 44px;
+  }
+  .bay-head,
+  .bay-status {
+    gap: 2px;
+    padding: 0 6px;
+  }
+  .bay-status {
+    padding: 0 10px 0 14px;
+  }
+  .bay-rose {
+    width: 12%;
+  }
+  .bay-round {
+    left: 2.5%;
+    top: 5%;
+    font-size: clamp(12px, 3.2cqw, 20px);
+    max-width: 16%;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .bay-record {
+    font-size: 13px;
+    font-weight: 500;
+    gap: 7px;
+    line-height: 1.1;
+    min-height: 44px;
+  }
+  .bay-record svg {
+    width: 17px;
+  }
+  .bay-record .bay-cost .bay-good {
+    width: 16px;
+  }
+  .chart-help {
+    right: 0;
+    top: 0;
+    background: transparent;
+  }
+  .chart-help svg {
+    width: 23px;
+    height: 23px;
+  }
+  .captains {
+    gap: 1px;
+  }
+  .captain {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 4px;
+    place-content: center;
+    padding: 0;
+  }
+  .captain b {
+    font: 680 14px/1.05 var(--sans);
+    grid-column: 1/-1;
+    text-align: center;
+    grid-row: 2;
+  }
+  .captain strong {
+    font-size: 18px;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .captain .boat {
+    width: 29px;
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .captain span {
+    display: contents;
+  }
+  .captain small {
+    display: none;
+  }
+  .isle .pip {
+    width: 30%;
+    font-size: 3.37cqw;
+  }
+  .isle .pip.dock {
+    width: 51%;
+    font-size: 2.26cqw;
+  }
+  .pip.dock svg {
+    width: 2.45cqw;
+    height: 2.45cqw;
+  }
+  .bay-head .bay-icon {
+    width: 36px;
+  }
+  .playmat {
+    border-left: 0;
+    border-top: 3px solid #6b3b22;
+    padding: clamp(8px, 1.8dvh, 20px) var(--pad) clamp(10px, 2.1dvh, 21px);
+    grid-template-columns: 43% 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'turn turn' 'tools hand' 'goods goods' 'buttons buttons';
+    gap: clamp(7px, 1.2dvh, 17px) 2px;
+  }
+  .bay-turn h1 {
+    font-size: clamp(21px, 5.9vw, 33px);
+  }
+  .bay-turn p {
+    font-size: clamp(13px, 3.8vw, 18px);
+    min-height: 1.4em;
+    margin-top: 0.32em;
+  }
+  .bay-turn .hint {
+    top: -8px;
+  }
+  .bay-target {
+    font-size: 14px;
+    left: 2%;
+  }
+  .bay-tools {
+    --tool-size: min(67cqw, 97cqh);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bay-tools .tool-label,
+  .bay-tools .tool-label.result {
+    font-size: clamp(12px, 8.5cqw, 20px);
+    height: auto;
+    min-height: 2em;
+  }
+  .bay-tools .stack-visual {
+    width: calc(var(--tool-size) * 0.34);
+    margin-bottom: calc(var(--tool-size) * 0.09);
+  }
+  .bay-deck b {
+    font-size: clamp(11px, 7cqw, 17px);
+  }
+  .bay-buttons {
+    gap: 7px;
+  }
+  .bay-buttons button {
+    min-height: clamp(43px, 5.4dvh, 59px);
+  }
+  .bay-hold {
+    width: min(100%, 510px);
+    margin: auto;
+  }
+  .bay-buttons {
+    width: min(100%, 580px);
+    margin: auto;
+  }
+  .bay-held b {
+    font-size: 10px;
+  }
+  .bay-hold .bay-good {
+    width: clamp(22px, 6.6vw, 36px);
+  }
+  .bay-hold b {
+    font-size: clamp(18px, 5.5vw, 25px);
+  }
+  .bay-hold span {
+    font-size: clamp(11px, 3.1vw, 15px);
+  }
+  .bay-fan {
+    --cw: min(46cqw, 55cqh);
+  }
+  .bay-fan.count-3 {
+    --cw: min(35cqw, 53cqh);
+  }
+}
+@media (max-height: 700px) and (max-width: 600px) {
+  .bay {
+    grid-template-rows: min(calc(68vw + 91px), 50dvh) minmax(0, 1fr);
+  }
+  .chart {
+    grid-template-rows: 51px minmax(0, 1fr) 40px;
+  }
+  .playmat {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 4px;
+    padding-block: 6px;
+  }
+  .bay-turn p {
+    margin-top: 0.1em;
+  }
+  .bay-buttons button {
+    min-height: 42px;
+  }
+  .bay-record {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .bay-status .bay-icon {
+    height: 39px;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 580px) {
+  .bay {
+    height: 100dvh;
+    min-height: 320px;
+    grid-template-columns: minmax(0, 1.58fr) minmax(270px, 1fr);
+    grid-template-rows: 100%;
+  }
+  .chart {
+    grid-template-rows: 51px minmax(0, 1fr) 40px;
+  }
+  .bay-head {
+    gap: 0;
+    padding: 0;
+  }
+  .bay-head .bay-icon {
+    width: 32px;
+  }
+  .captain .boat {
+    width: 23px;
+  }
+  .captain b {
+    font-size: 13px;
+  }
+  .captain strong {
+    font-size: 15px;
+  }
+  .captain small {
+    font-size: 11px;
+  }
+  .captain small svg {
+    width: 11px;
+    height: 11px;
+  }
+  .bay-status {
+    padding: 0 9px;
+  }
+  .bay-status .bay-icon {
+    height: 40px;
+  }
+  .bay-head .bay-icon {
+    height: 38px;
+  }
+  .bay-record {
+    font-size: 12px;
+    line-height: 1.05;
+    gap: 5px;
+    min-height: 38px;
+  }
+  .bay-round {
+    font-size: 12px;
+  }
+  .chart-help {
+    right: 0;
+    top: 0;
+    background: transparent;
+  }
+  .isle .pip {
+    font-size: 3.3cqw;
+    width: 29%;
+  }
+  .isle .pip.dock {
+    width: 48%;
+    font-size: 2.35cqw;
+  }
+  .playmat {
+    grid-template-areas: 'turn turn' 'tools hand' 'goods goods' 'buttons buttons';
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: 42% 1fr;
+    gap: 6px 2px;
+    padding: 10px;
+  }
+  .bay-turn h1 {
+    font-size: 21px;
+  }
+  .bay-turn p {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  .bay-tools {
+    --tool-size: min(65cqw, 90cqh);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bay-tools .tool-label,
+  .bay-tools .tool-label.result {
+    min-height: 2em;
+    height: auto;
+    font-size: 12px;
+  }
+  .bay-tools .stack-visual {
+    margin-bottom: calc(var(--tool-size) * 0.08);
+  }
+  .bay-deck b {
+    font-size: 10px;
+  }
+  .bay-buttons {
+    gap: 5px;
+  }
+  .bay-buttons button {
+    min-height: 39px;
+    font-size: 14px;
+  }
+  .bay-hold > div {
+    min-width: 0;
+  }
+  .bay-hold .bay-good {
+    width: 23px;
+  }
+  .bay-hold b {
+    font-size: 18px;
+  }
+  .bay-hold span {
+    font-size: 11px;
+  }
+  .bay-tools .tool-label.result {
+    font-size: 11px;
+  }
+  .bay-record .bay-cost {
+    max-width: 17vw;
+  }
+  .bay-target {
+    top: 0;
+  }
+}
+@media (max-width: 366px) {
+  .sheet.bay-modal {
+    padding-inline: 15px;
+  }
+  .bay-order {
+    font-size: 14px;
+  }
+  .bay-modal .bay-cost .bay-good {
+    width: 22px;
+  }
+  .bay-head {
+    padding: 0 1px;
+  }
+  .bay-buttons button {
+    font-size: 14px;
+  }
+  .bay-turn p {
+    line-height: 1.16;
+  }
+  .bay-turn h1 {
+    font-size: 20px;
+  }
+  .bay-turn p {
+    font-size: 12.5px;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 820px) and (min-width: 460px) {
+  .bay-turn h1 {
+    font-size: 23px;
+  }
+  .bay-turn p {
+    font-size: 14px;
+    min-height: 1.2em;
+    margin-top: 3px;
+  }
+  .playmat {
+    padding: 8px 18px;
+    gap: 6px;
+  }
+  .bay-hold .bay-good {
+    width: 27px;
+  }
+  .bay-hold span {
+    font-size: 12px;
+  }
+  .bay-tools .tool-label,
+  .bay-tools .tool-label.result {
+    font-size: min(17px, 14cqh);
+  }
+  .bay-deck b {
+    font-size: 13px;
+  }
+}
+@media (max-width: 730px), (max-aspect-ratio: 11/10) {
+  .bay-round {
+    max-width: 19%;
+    text-align: left;
+  }
+  .bay-turn p {
+    min-height: 2.55em;
+    line-height: 1.25;
+  }
+  .bay-status {
+    gap: 4px;
+  }
+  .bay-record .bay-cost {
+    max-width: 24vw;
+  }
+  .bay-record {
+    font-size: clamp(11.5px, 3.15vw, 15px);
+  }
+}
+@media (max-height: 640px) and (max-width: 730px) {
+  .bay-turn p {
+    min-height: 2.35em;
+    line-height: 1.15;
+    font-size: 12px;
+  }
+  .bay-target {
+    font-size: 13px;
+    top: 1px;
+  }
+  .bay-tools .tool-label,
+  .bay-tools .tool-label.result {
+    font-size: clamp(11px, 13cqh, 14px);
+  }
+  .bay-deck b {
+    font-size: 10px;
+  }
+  .bay-held b {
+    font-size: 9px;
+  }
+}
+@media (max-height: 350px) and (min-aspect-ratio: 11/10) {
+  .playmat {
+    padding: 5px 9px;
+  }
+  .bay-turn p {
+    font-size: 12px;
+  }
+}

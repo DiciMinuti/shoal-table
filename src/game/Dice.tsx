@@ -9,11 +9,13 @@ export function Dice({
   rolling,
   canRoll,
   roll,
+  faces = false,
 }: {
   pair: Values | null
   rolling: boolean
   canRoll: boolean
   roll: () => void
+  faces?: boolean
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const t = useText()
@@ -37,8 +39,12 @@ export function Dice({
     ? t('Rodando…', 'Rolling…')
     : pair
       ? left + right === 7
-        ? t('7 · El ladrón', '7 · The robber')
-        : String(left + right)
+        ? faces
+          ? t('7 · Tormenta', '7 · Storm')
+          : t('7 · El ladrón', '7 · The robber')
+        : faces
+          ? left + ' · ' + right
+          : String(left + right)
       : canRoll
         ? t('Tirar dados', 'Roll dice')
         : t('Esperando tirada', 'Waiting for roll')

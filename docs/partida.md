@@ -2,6 +2,8 @@
 
 Juega con el tablero físico y un móvil por persona. Cada jugador ve su mano. Todos ven el turno, la tirada, los nombres y cuántas cartas de desarrollo conserva cada persona. Si solo quieres probarlo, entra en **Cómo jugar → Turno de prueba**. La primera tirada de la prueba suma 7. Las tiradas de una partida real son aleatorias.
 
+También puedes [practicar con tres bots](https://shoal-table.vercel.app/#bay) en **Bahía de faros**, un juego individual con reglas propias. [Consulta cómo funciona](#bahía-de-faros).
+
 ## Reglamento oficial
 
 [Español · PDF de Devir](https://devirinvestments.s3.eu-west-1.amazonaws.com/media/8436017220100-Rules-ES-2.pdf) · [English · CATAN rulebook](https://www.catan.com/sites/default/files/2025-03/CN3081%20CATAN%E2%80%93The%20Game%20Rulebook%20secure%20%281%29.pdf) · [Otros reglamentos](https://www.catan.com/understand-catan/game-rules)
@@ -53,3 +55,43 @@ Puedes jugar una carta de acción por turno, incluso antes de tirar, a partir de
 Toca un nombre para abrir el marcador. El anfitrión anota solo los puntos de los edificios físicos, uno por poblado y dos por ciudad. Cada jugador empieza con dos. Si alguien tiene la ruta continua más larga de al menos cinco tramos, selecciona su nombre para añadir los dos puntos. Revisad en el tablero las interrupciones y los empates. Mantened el premio si nadie supera al titular y sigue cumpliendo los requisitos.
 
 Cuando el jugador de turno alcance diez puntos, el anfitrión puede confirmar la victoria. El cálculo incluye sus puntos privados. Los demás los verán al cerrar la partida. En una mesa permanente se puede empezar otra partida con un mazo nuevo.
+
+## Bahía de faros
+
+Entra en **Cómo jugar → Practicar con bots**. En [Bahía de faros](https://shoal-table.vercel.app/#bay), un juego de práctica con reglas propias, llevas el barco rojo. Tú abres cada ronda. Después juegan Vera, Nico y Alba, en ese orden. Cada capitán empieza con un puerto, una unidad de cada recurso y dos cartas. La partida se guarda en el navegador, aparte de las mesas con QR. Usa una sola pestaña para esta práctica.
+
+### Tu primera ronda
+
+1. Toca los dados. Cada uno activa las islas de su número para todos los jugadores. Cada puerto da un recurso a su dueño y cada faro da dos. Con dobles se cobra dos veces. Si la suma es siete, en lugar de producir, elige otra isla numerada para la tormenta y rescata un recurso de allí. Esa isla deja de dar recursos por dados o visitas hasta que se mueva la tormenta.
+2. Toca una isla vecina iluminada y confirma **Navegar**. Al llegar a un terreno recibes una unidad de su recurso, aunque pertenezca a otro capitán. Los barcos pueden compartir destino. En un mercado puedes hacer entregas y cambiar a mejor precio.
+3. En **Obras** puedes construir un puerto en una isla libre donde esté tu barco. Cuesta una madera, una arcilla y una lana. Si ves un punto dorado en un botón, tienes al menos una acción disponible en ese menú.
+4. Si necesitas algo, abre **Cambiar**, elige lo que quieres y lo que ofreces. Pulsa una oferta para aceptarla. Un rival puede aceptar un intercambio de uno por uno. La reserva pide tres recursos iguales por uno distinto, o dos por uno cuando el barco está en un mercado.
+5. Pulsa **Terminar turno** cuando estés listo. La doble flecha acelera a los bots. El libro abre la bitácora, la bombilla sugiere una jugada y el signo de interrogación abre las reglas de la bahía.
+
+Después de tirar y resolver la tormenta, el orden de las acciones es libre. En cada turno puedes navegar una vez, cambiar una vez, hacer una obra o una entrega y comprar una carta. Puedes pasar sin gastar tus recursos.
+
+### Obras y encargos
+
+| Acción | Coste | Resultado |
+| --- | --- | --- |
+| Fundar un puerto | Madera, arcilla y lana | 1 punto y producción en esa isla |
+| Mejorar cualquier puerto propio | Dos minerales y un trigo | El faro sustituye al puerto y pasa a valer 3 puntos en total |
+| Entregar un encargo | Los cuatro recursos que pide el mercado donde está tu barco | 3 puntos y un nuevo encargo para ese mercado |
+
+Las posiciones se leen por fila, de A a E, y después de izquierda a derecha. Los dos mercados son C2 y C5. Puedes consultar ambos encargos en **Obras** antes de decidir tu rumbo.
+
+### Cartas de la bahía
+
+Toca el mazo para comprar una carta por un trigo y una lana. Las cartas de acción se pueden usar a partir del turno siguiente, con un máximo de una por turno. Se pueden jugar antes de tirar o después de resolver los dados.
+
+- **Viento a favor** permite navegar una vez más ese turno.
+- **Suministros** da una madera y una arcilla.
+- **Cosecha** permite elegir dos unidades de un mismo recurso.
+- **Vigía** mueve la tormenta y rescata una unidad del recurso de su destino.
+- **Prestigio** suma un punto al recibir la carta. Los rivales lo ven al final.
+
+### Victoria
+
+Toca un nombre para revisar el marcador. Cuando alguien llega a 15 puntos se termina la ronda para que todos tengan el mismo número de turnos. La partida dura como máximo 15 rondas. Gana quien tenga más puntos, incluidos los de Prestigio. En caso de empate gana quien tenga más faros. Si sigue el empate, se comparte la victoria.
+
+La flecha de volver conserva la partida si el navegador permite guardar datos. El menú de los tres puntos permite cambiar de idioma o empezar una partida nueva.

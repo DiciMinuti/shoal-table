@@ -108,7 +108,7 @@ function pigment(w, h, amount) {
   ctx.putImageData(im, 0, 0)
 }
 
-export function painting(name, initial, fn, w = 480, h = 440, amount = 1) {
+export function painting(name, initial, fn, w = 480, h = 440, amount = 1, folder = dest) {
   if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) return
   seed = initial
   const canvas = createCanvas(w * scale, h * scale)
@@ -120,9 +120,9 @@ export function painting(name, initial, fn, w = 480, h = 440, amount = 1) {
     box(0, 0, w, h, glow(225, 183, 323, '#f9ca5c00', '#ad642108', '#23132873'))
   }
   pigment(canvas.width, canvas.height, amount)
-  mkdirSync(dest, { recursive: true })
+  mkdirSync(folder, { recursive: true })
   writeFileSync(
-    new URL(name + '.webp', dest),
+    new URL(name + '.webp', folder),
     canvas.toBuffer('image/webp', name === 'paper' ? 76 : 83),
   )
 }

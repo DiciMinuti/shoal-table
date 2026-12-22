@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileDown, Dices, Boxes } from 'lucide-react'
+import { ArrowUpRight, FileDown, Dices, Boxes, Sailboat } from 'lucide-react'
 import { Page } from './Panels'
 import { Picture } from './Pictures'
 import { useLocale } from '../locale'
@@ -7,8 +7,14 @@ const pdf = {
   es: 'https://devirinvestments.s3.eu-west-1.amazonaws.com/media/8436017220100-Rules-ES-2.pdf',
   en: 'https://www.catan.com/sites/default/files/2025-03/CN3081%20CATAN%E2%80%93The%20Game%20Rulebook%20secure%20%281%29.pdf',
 }
-type Props = { back: () => void; practice: () => void; print: boolean; showPrint: () => void }
-export function Guide({ back, practice, print, showPrint }: Props) {
+type Props = {
+  back: () => void
+  practice: () => void
+  bay: () => void
+  print: boolean
+  showPrint: () => void
+}
+export function Guide({ back, practice, bay, print, showPrint }: Props) {
   const { lang, t } = useLocale()
   return (
     <Page
@@ -64,6 +70,10 @@ export function Guide({ back, practice, print, showPrint }: Props) {
             <button className="btn" onClick={practice}>
               <Dices />
               {t('Turno de prueba', 'Practice turn')}
+            </button>
+            <button className="btn" onClick={bay}>
+              <Sailboat />
+              {t('Practicar con bots', 'Practice with bots')}
             </button>
             <button className="btn" onClick={showPrint}>
               <Boxes />

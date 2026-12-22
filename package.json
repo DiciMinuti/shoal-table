@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "lan": "npm run build:lan && vite preview --mode lan --host 0.0.0.0",
     "test:e2e": "playwright test",
-    "art": "node art/materials.mjs && node art/plates.mjs",
+    "art": "node art/materials.mjs && node art/plates.mjs && npm run art:bay",
+    "art:bay": "node art/islands.mjs",
     "check": "npm test && npm run build && npm run test:e2e",
     "format": "prettier --write src server art test e2e vite.config.ts playwright.config.ts",
     "build:lan": "vite build --mode lan"

@@ -14,6 +14,9 @@ React 19, TypeScript y Vite. La compilación normal genera una aplicación está
 | `src/game/transport.ts` y `server/lan.ts` | Canales entre navegadores |
 | `src/game/Game.tsx` y `src/game/Scores.tsx` | Mesa, avisos, cartas, marcador y cierre |
 | `src/game/Practice.tsx` | Partida de prueba aislada con dos participantes simulados |
+| `src/bay/map.ts` y `src/bay/engine.ts` | Geometría, producción, comercio, cartas y puntuación de Bahía de faros |
+| `src/bay/bot.ts` y `src/bay/save.ts` | Decisiones de los capitanes y recuperación de la práctica |
+| `src/bay/Bay.tsx`, `Board.tsx`, `Dialogs.tsx` y `Tokens.tsx` | Turnos locales, mapa, paneles y fichas de práctica |
 | `art/` y `src/styles/` | Ilustraciones reproducibles y presentación |
 
 ## Identidad de la mesa
@@ -41,6 +44,18 @@ El modelo presupone un anfitrión de confianza. Quien controle su navegador pued
 El anfitrión baraja mediante Fisher–Yates y obtiene valores aleatorios con `crypto.getRandomValues` y muestreo por rechazo. La aplicación calcula cada pareja de dados una sola vez. Los clientes representan los valores recibidos y respetan la preferencia de movimiento reducido. La tirada inicial de práctica se fija en cuatro y tres. Esa excepción se limita a `Practice.tsx`.
 
 La partida alterna entre espera, tirada, acciones y victoria. Solo se puede comprar después de tirar. Las cartas de acción se usan desde un turno posterior a su compra, con un máximo de una por turno. Los puntos se contabilizan al recibir la carta. Cada edificio se reparte una sola vez. La ruta más larga la comprueba el grupo en el tablero y la anota el anfitrión. El ejército se calcula con los caballeros usados. La revancha de una mesa permanente conserva a las personas y crea un mazo y una partida nuevos.
+
+## Partida individual
+
+La ruta `#bay` carga Bahía de faros y sus ilustraciones al entrar. La partida se desarrolla en una sola pestaña. Es independiente del protocolo de salas, no usa el servidor de señalización y no toca los códigos ni las manos de las mesas físicas. La presentación de los dados se comparte con la mesa. Las cartas usan ilustraciones del proyecto, con nombres, textos y efectos específicos de la bahía.
+
+`actions` enumera las decisiones legales. Tanto el jugador como los bots pasan por `advance`, que vuelve a validar cada decisión y devuelve un estado nuevo. El mapa, las cartas y los dados se obtienen a partir de una semilla de partida. La tirada depende de esa semilla y del turno. Abrir una ventana o jugar una carta antes de tirar no cambia los dados.
+
+Los capitanes valoran la distancia, los recursos que faltan y el rendimiento de cada destino. Vera da más peso a conseguir puertos, Nico a los encargos y Alba a los faros. Cada decisión usa el mapa, el marcador visible de los rivales y las ofertas que estos aceptan. Los bots desconocen las próximas tiradas, el orden del mazo y las cartas de los demás. La bombilla pide una recomendación para la persona que juega, sin ejecutarla. Abrir un panel o esconder la pestaña pausa las decisiones de los bots.
+
+El guardado `cc.bay.v1` contiene la semilla y las decisiones aceptadas. Al cargar se reproducen con las mismas validaciones. Se descartan los registros ilegibles o imposibles. Si se altera la generación del mapa, el reparto o el significado de las jugadas, hay que migrar el formato o darle una versión nueva. Los cambios de estrategia de los bots solo influyen en las decisiones que aún quedan por tomar.
+
+`test/bay.test.ts` recorre mapas, acciones, intercambios, cartas, puntuación, desempates y partidas simuladas. `e2e/bay.spec.ts` ejecuta una partida completa con la interfaz, vuelve a abrir el resultado y comprueba la revancha en Chromium y WebKit. Para repetir solo estas dos series se puede ejecutar `node --import tsx --test test/bay.test.ts` y `npx playwright test e2e/bay.spec.ts`.
 
 ## Publicación
 
