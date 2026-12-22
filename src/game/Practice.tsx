@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { create, join, move, newKey, view, type Move, type Card } from '../table'
 import { Tabletop } from './Game'
-import { read } from './rooms'
+import { suggestName } from './rooms'
+import { useLocale } from '../locale'
 
 // An offline, isolated example for the guide. It never writes a room or
 // touches a live deck. The very first throw demonstrates the robber.
-function example() {
-  const name = read('name') || 'Diego'
+function example(name: string) {
   const t = create(name, newKey())
   for (const visitor of ['Ana', 'Leo', 'Cris']
     .filter((n) => n.toLowerCase() !== name.toLowerCase())
@@ -40,7 +40,8 @@ function example() {
   return game
 }
 export default function Practice({ back }: { back: () => void }) {
-  const [game, setGame] = useState(example)
+  const { lang } = useLocale()
+  const [game, setGame] = useState(() => example(suggestName(lang)))
   const [error, setError] = useState('')
   function send(m: Move) {
     let dice = 4
@@ -81,7 +82,7 @@ export default function Practice({ back }: { back: () => void }) {
       v={v}
       back={back}
       send={send}
-      again={() => setGame(example())}
+      again={() => setGame(example(game.players[0].name))}
     />
   )
 }

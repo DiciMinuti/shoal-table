@@ -8,7 +8,7 @@ A bilingual companion for 3–4 friends around a physical island. It started wit
 
 ## Play a turn
 
-1. Open **How to play → Try a turn**. This private example starts with three cards. Its first roll demonstrates the robber. Leave at any time.
+1. Open **How to play → Practice turn**. This private example starts with three cards. Its first roll demonstrates the robber. Leave at any time.
 2. For a real game, choose **Create temporary table**. Pass the link around the table or have each guest scan the QR code in clockwise order. The host starts. Everyone uses their own phone.
 3. For a QR you can leave in the box, choose **Create permanent table**. Save or print it now. Nobody joins until someone opens the invitation and enters a name. The first player to do this hosts the new session.
 4. Tap the dice to roll. Collect resources on the physical board. After rolling, tap the deck to buy a random card, then confirm the physical payment. Tap a card to read it. Older action cards can also be played before rolling.

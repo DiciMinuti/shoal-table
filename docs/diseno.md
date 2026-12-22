@@ -6,7 +6,7 @@ La partida sucede en el tablero. Cada persona debe poder dejar su móvil en la m
 
 ## Menús
 
-El paisaje, con el sol bajo, ocupa toda la pantalla. Un título invisible identifica la aplicación para lectores de pantalla. El selector ES/EN queda arriba a la derecha. La preferencia guardada prevalece sobre la lista de idiomas del navegador.
+El paisaje, con el sol bajo, ocupa toda la pantalla. El título se centra sobre el sol en dos líneas de texto. **CATAN** va en rojo oscuro y **COMPANION** debajo, más pequeño y espaciado. El selector ES/EN queda arriba a la derecha. La preferencia guardada prevalece sobre la lista de idiomas del navegador.
 
 Conservar el orden y el mismo peso visual de las cuatro acciones. Todas comparten fondo, tipografía, icono, altura y chevrón.
 
@@ -15,11 +15,11 @@ Conservar el orden y el mismo peso visual de las cuatro acciones. Todas comparte
 3. Crear mesa temporal
 4. Unirme a una mesa
 
-Los menús secundarios siguen una columna centrada, incluso en escritorio. Primero va una imagen, después una descripción corta y después los botones. Evitar divisores, columnas auxiliares, títulos redundantes, etiquetas y texto promocional. El botón de volver y el cambio de idioma quedan fuera del panel.
+Los menús secundarios siguen una columna centrada, incluso en escritorio. **Volver** está arriba a la izquierda, dentro del panel, con flecha y texto. El idioma se mantiene fuera. A continuación van la ilustración o el QR, una descripción breve y los botones. Evitar divisores, columnas auxiliares y títulos redundantes.
 
-- **Cómo jugar** muestra el libro, el objetivo y el enlace directo al reglamento oficial en el idioma seleccionado. Después aparecen la prueba de turno y la impresión.
+- **Cómo jugar** muestra el libro y explica qué se pone en la mesa y qué hace el móvil. Los botones, en orden, son **Reglamento oficial del juego**, **Turno de prueba** e **Imprimir tablero y recursos**. El primer botón abre el PDF en el idioma seleccionado.
 - **Invitación** muestra el QR, su código de respaldo, una explicación, **Compartir enlace** y **Exportar QR**. Se comparte la dirección para entrar. La dirección del generador sirve para recuperar la lámina. La permanente puede crearse e imprimirse sin participantes.
-- **Unirme** pide el nombre. Si falta el enlace también pide el código. Los jugadores aparecen una vez que existe una sesión con gente dentro.
+- **Unirme** muestra el último nombre usado en ese navegador o propone uno de doce apodos por idioma. Cambiar entre ES y EN solo cambia las sugerencias. Se respeta el nombre escrito incluso antes de entrar y después se puede editar con el lápiz en la sala. Si falta el enlace también pide el código.
 
 ## La partida
 
@@ -31,7 +31,7 @@ La animación de un siete muestra al ladrón, destellos y un recordatorio de la 
 
 ## Color y originales
 
-El menú usa el amarillo del sol, naranja, bermellón y una sombra granate. El mar recoge el reflejo del sol. La tipografía de los controles es Fraunces y los textos de lectura usan DM Sans. Las cartas usan Crimson Pro. Las tres familias se sirven desde el propio sitio.
+El menú usa el amarillo del sol, naranja, bermellón y una sombra granate. El mar recoge el reflejo del sol. El título usa Cinzel, una tipografía libre elegida para esta aplicación independiente. Los controles usan Fraunces, los textos de lectura DM Sans y las cartas Crimson Pro. Las cuatro familias se sirven desde el propio sitio.
 
 ![Carreteras, Caballero e Invento](illustrations.webp)
 

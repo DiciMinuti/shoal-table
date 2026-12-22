@@ -11,13 +11,13 @@ import {
   makeCode,
   permanent,
   recall,
-  read,
+  suggestName,
   validCode,
   roomPath,
   type Identity,
 } from './game/rooms'
 import { Session } from './session'
-import { useText } from './locale'
+import { useLocale, useText } from './locale'
 
 const Game = lazy(() => import('./game/Game'))
 const Practice = lazy(() => import('./game/Practice'))
@@ -29,7 +29,7 @@ function route(hash = location.hash): Route {
 }
 
 export function App() {
-  const t = useText()
+  const { lang, t } = useLocale()
   const [{ hash, identity }, setRoute] = useState(() => route())
   const code = hash.startsWith('#mesa/') ? hash.slice(6) : ''
   const recent = recall()
@@ -51,7 +51,7 @@ export function App() {
   function choose(kind: Choice) {
     if (kind === 'guide' || kind === 'join') go('#' + kind)
     else if (kind === 'home') go('#qr/' + makeCode(true))
-    else enter(host(read('name') || t('Anfitrión', 'Host')))
+    else enter(host(suggestName(lang)))
   }
   if (identity) return <Room key={identity.key} identity={identity} enter={enter} back={back} />
   return (
@@ -128,7 +128,13 @@ function Room({
     return (
       <>
         <Dawn />
-        <Join code={identity.code} error={error} enter={enter} back={back} />
+        <Join
+          code={identity.code}
+          error="suggestion"
+          taken={identity.name}
+          enter={enter}
+          back={back}
+        />
       </>
     )
   if (!v)

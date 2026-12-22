@@ -12,20 +12,20 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 20px;
   padding: 0 1.6vw;
 }
 .back {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
-  justify-content: center;
   gap: 7px;
-  min-height: 43px;
-  padding: 0 17px;
-  border-radius: 26px;
-  background: #401621b3;
-  color: var(--cream-bright);
+  min-height: 44px;
+  margin: 0 0 6px -9px;
+  padding: 0 9px;
+  border-radius: 12px;
+  color: var(--claret);
   font-size: 15px;
   font-weight: 650;
 }
@@ -289,11 +289,9 @@
   .btn:enabled:hover,
   a.btn:hover,
   .edit:hover,
-  .close:hover {
-    background: #ffdf9a;
-  }
+  .close:hover,
   .back:hover {
-    background: #471629;
+    background: #ffdf9a;
   }
 }
 @media (max-width: 740px) {
@@ -346,6 +344,7 @@
 .simple {
   width: min(440px, 100%);
   padding: clamp(23px, 4svh, 42px) clamp(20px, 5vw, 39px);
+  padding-top: clamp(9px, 1.65svh, 17px);
 }
 .simple p,
 .invite p {
@@ -408,7 +407,41 @@
     margin-bottom: 14px;
   }
   .simple {
-    padding-block: 20px;
+    padding-block: 6px 20px;
+  }
+}
+.simple:has(> .story-picture) .btn {
+  font-size: clamp(0.94rem, 4.65vw, 1.17rem);
+  padding-inline: 10px;
+}
+@media (max-width: 359px) {
+  .simple .btn {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .simple .btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-height: 720px) {
+  .page-top {
+    margin-bottom: 10px;
+  }
+  .simple .story-picture {
+    width: min(60%, 20svh);
+    margin-bottom: 14px;
+  }
+  .simple p {
+    font-size: 0.96rem;
+    line-height: 1.4;
+  }
+  .simple > p + .stack,
+  .invite .stack {
+    margin-top: 16px;
+  }
+  .simple .btn {
+    min-height: 49px;
   }
 }
 .simple > .alert + .stack {

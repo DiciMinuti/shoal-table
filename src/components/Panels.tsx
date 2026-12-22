@@ -7,14 +7,14 @@ export function Page({ children, title, onClose, className = '' }: Content) {
   const t = useText()
   return (
     <main className="page">
-      <header className="page-top">
+      <div className="page-top">
+        <LanguageSwitch />
+      </div>
+      <article className={'parchment page-sheet ' + className}>
         <button type="button" className="back" onClick={onClose}>
-          <ArrowLeft size={20} />
+          <ArrowLeft size={19} aria-hidden="true" />
           {t('Volver', 'Back')}
         </button>
-        <LanguageSwitch />
-      </header>
-      <article className={'parchment page-sheet ' + className}>
         <h1>{title}</h1>
         {children}
       </article>
@@ -85,6 +85,10 @@ const problems: Record<string, [string, string]> = {
   code: ['El código tiene 6 u 8 caracteres.', 'Codes have 6 or 8 characters.'],
   name: ['Escribe un nombre de hasta 18 caracteres.', 'Enter a name of up to 18 characters.'],
   taken: ['Ese nombre ya está en la mesa. Elige otro.', 'That name is taken. Pick another.'],
+  suggestion: [
+    'El nombre anterior ya estaba en uso. Te proponemos otro.',
+    'Your previous name was taken. We suggested another.',
+  ],
   seat: ['Este asiento no está disponible.', 'This seat is unavailable.'],
   inProgress: [
     'La partida ya ha empezado. Vuelve desde el navegador que usaste al entrar.',

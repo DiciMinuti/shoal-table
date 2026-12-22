@@ -9,15 +9,17 @@ import {
   guest,
   host,
   makeCode,
+  nicknames,
   permanent,
   printableCode,
   recall,
   remember,
+  suggestName,
   validCode,
 } from '../src/game/rooms'
 import { Session } from '../src/session'
 import type { Handlers, Connect, Pipe } from '../src/game/transport'
-import { newKey, type View } from '../src/table'
+import { cleanName, newKey, type View } from '../src/table'
 import { paint } from '../src/game/dice-paint'
 
 test('Four peer menu options, in design order, with no preferred action', () => {
@@ -59,6 +61,37 @@ test('Permanent codes are generated without creating a host, seat or stored tabl
   store.clear()
   dom.window.close()
   Reflect.deleteProperty(globalThis, 'localStorage')
+})
+test('Names migrate from real choices, skip legacy placeholders and survive older room updates', () => {
+  const dom = new JSDOM('', { url: 'https://test.invalid/' })
+  const store = dom.window.localStorage
+  Object.assign(globalThis, { localStorage: store })
+  try {
+    for (const lang of ['es', 'en'] as const) {
+      const names = nicknames[lang].map(cleanName)
+      assert.equal(new Set(names).size, 12)
+      for (const old of ['', 'Host', 'Anfitrión', ' '.repeat(40)]) {
+        store.setItem('cc2.name', old)
+        assert.ok(names.includes(suggestName(lang)))
+        assert.equal(store.getItem('cc2.nickname'), null)
+      }
+    }
+    store.setItem('cc2.name', 'Isa')
+    assert.equal(suggestName('es'), 'Isa')
+    const first = host('Isa')
+    remember(first)
+    const second = guest(makeCode(true), 'Host')
+    remember(second)
+    assert.equal(suggestName('en'), 'Host')
+    second.name = 'Don Sietes'
+    remember(second)
+    remember(first)
+    assert.equal(suggestName('en'), 'Don Sietes')
+    assert.notEqual(suggestName('es', 'DON SIETES'), 'Don Sietes')
+  } finally {
+    dom.window.close()
+    Reflect.deleteProperty(globalThis, 'localStorage')
+  }
 })
 test('The actual front face of each die has the announced number of pips', () => {
   // The painter draws two axis-aligned shadows and then projected circular pips.

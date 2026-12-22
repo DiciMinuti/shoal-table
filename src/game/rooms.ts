@@ -1,4 +1,5 @@
 import { cleanName, create, newKey, random, type Table } from '../table.ts'
+import type { Language } from '../locale'
 
 export type Identity = { code: string; name: string; key: string; table?: Table }
 export const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -9,6 +10,54 @@ export const roomPath = (code: string) => '#mesa/' + code
 export const printableCode = (code: string) =>
   code.slice(0, code.length / 2) + ' ' + code.slice(code.length / 2)
 const slot = (key: string) => 'cc2.' + key
+
+// Only suggestions are localized. A saved player name is never translated.
+export const nicknames = {
+  es: [
+    'Lana del Rey',
+    'Trigo Mortensen',
+    'Robin Wood',
+    'Indiana Roads',
+    'Barro Potter',
+    'Oveja Fett',
+    'Don Sietes',
+    'Lord Ladrillo',
+    'Barón del Barro',
+    'Doña Monopolio',
+    'Capitán 2:1',
+    'Sir Ovejón',
+  ],
+  en: [
+    'Wool Smith',
+    'Wheatney Houston',
+    'Ore-lando Bloom',
+    'Road Stewart',
+    'Brick Astley',
+    'Boba Fleece',
+    'Count Seven',
+    'Lord of the Roads',
+    'Baron von Clay',
+    'Lady Monopoly',
+    'Captain 2:1',
+    'Sir Trades-a-Lot',
+  ],
+} as const
+
+export function suggestName(lang: Language, taken?: string): string {
+  // Old releases stored a translated role even when no name had been chosen.
+  const legacy = read('name')
+  const last = read('nickname') || (legacy === 'Host' || legacy === 'Anfitrión' ? '' : legacy)
+  const available = (name: string) => name.toLowerCase() !== taken?.toLowerCase()
+  if (last && available(last)) {
+    try {
+      return cleanName(last)
+    } catch {
+      // Ignore a malformed preference without blocking the next game.
+    }
+  }
+  const options = nicknames[lang].filter(available)
+  return options[random(options.length)]
+}
 
 // A device keeps its own credentials, never in the invitation link.
 export function read(key: string): string {
@@ -35,9 +84,14 @@ export function recall(code = read('recent')): Identity | undefined {
 
 export function remember(s: Identity) {
   try {
+    // A background update from an older table must not undo a later rename.
+    const previous = recall(s.code)
     localStorage.setItem(slot(s.code), JSON.stringify(s))
     localStorage.setItem(slot('recent'), s.code)
-    localStorage.setItem(slot('name'), s.name)
+    if (previous?.key !== s.key || previous.name !== s.name) {
+      localStorage.setItem(slot('nickname'), s.name)
+      localStorage.removeItem(slot('name'))
+    }
     return true
   } catch {
     return false

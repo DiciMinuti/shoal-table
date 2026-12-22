@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Check, Pencil, UserRoundMinus, UsersRound } from 'lucide-react'
-import { useText } from '../locale'
+import { useLocale, useText } from '../locale'
 import { cleanName, type View } from '../table'
 import {
   cleanCode,
   guest,
   permanent,
   printableCode,
-  read,
+  suggestName,
   recall,
   validCode,
   type Identity,
@@ -22,15 +22,22 @@ export function Join({
   enter,
   back,
   error = '',
+  taken,
 }: {
   code: string
   enter: (id: Identity) => void
   back: () => void
   error?: string
+  taken?: string
 }) {
-  const t = useText()
+  const { lang, t } = useLocale()
   const [value, setValue] = useState(code)
-  const [name, setName] = useState(read('name'))
+  const [suggestions] = useState(() => ({
+    es: suggestName('es', taken),
+    en: suggestName('en', taken),
+  }))
+  const [edited, setName] = useState<string>()
+  const name = edited ?? suggestions[lang]
   const [problem, setProblem] = useState(error)
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -51,7 +58,7 @@ export function Join({
       <form className="stack" onSubmit={submit}>
         {code ? (
           <p>
-            {t('Escribe tu nombre para entrar en la mesa ', 'Enter your name to join table ')}
+            {t('Elige tu nombre para entrar en la mesa ', 'Choose your name to join table ')}
             {printableCode(code)}.
           </p>
         ) : (
@@ -87,6 +94,7 @@ export function Join({
           <input
             required
             value={name}
+            onFocus={(event) => event.currentTarget.select()}
             onChange={(e) => {
               setName(e.target.value)
               setProblem('')

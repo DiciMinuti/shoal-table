@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test'
-import { guest, makeCode } from '../src/game/rooms'
+import { guest, makeCode, nicknames } from '../src/game/rooms'
 
 test('One unranked menu, official PDF first and remembered language', async ({ page }) => {
   await page.goto('/')
+  const wordmark = page.getByRole('heading', { name: 'CATAN COMPANION' })
+  await expect(wordmark).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
   const entries = page.locator('nav .menu-row')
   await expect(entries).toHaveText([
     'Cómo jugar',
@@ -13,6 +16,8 @@ test('One unranked menu, official PDF first and remembered language', async ({ p
   for (const [width, height] of [
     [320, 568],
     [390, 844],
+    [568, 320],
+    [768, 1024],
     [844, 390],
     [1440, 900],
   ]) {
@@ -39,18 +44,36 @@ test('One unranked menu, official PDF first and remembered language', async ({ p
       )
     })
     expect(matches, width + ' × ' + height).toBe(true)
+    const heading = await wordmark.boundingBox()
+    const menu = await entries.first().boundingBox()
+    expect(heading!.y).toBeGreaterThan(0)
+    expect(heading!.y + heading!.height).toBeLessThan(menu!.y)
+    expect(heading!.x).toBeGreaterThanOrEqual(0)
+    expect(heading!.x + heading!.width).toBeLessThanOrEqual(width)
   }
   await page.getByText('Cómo jugar').click()
   const content = page.locator('.simple')
   await expect(content.locator('.story-picture + p + .stack')).toHaveCount(1)
   const first = content.locator('.stack .btn').first()
-  await expect(first).toHaveText('Reglamento oficial (PDF)')
+  await expect(content.getByRole('button', { name: 'Volver' })).toBeVisible()
+  await expect(content.locator('p')).toContainText(
+    'cartas de desarrollo, los dados, los turnos y la puntuación',
+  )
+  await expect(content.locator('.stack .btn')).toHaveText([
+    'Reglamento oficial del juego',
+    'Turno de prueba',
+    'Imprimir tablero y recursos',
+  ])
   await expect(first).toHaveAttribute('href', /^https:\/\/devirinvestments.+\.pdf$/)
   await page.getByRole('button', { name: 'English' }).click()
   await page.reload()
-  await expect(first).toHaveText('Official rules (PDF)')
+  await expect(content.locator('.stack .btn')).toHaveText([
+    'Official game rules',
+    'Practice turn',
+    'Print board and resources',
+  ])
   await expect(first).toHaveAttribute('href', /^https:\/\/www\.catan\.com.+\.pdf$/)
-  await page.getByText('What to print').click()
+  await page.getByText('Print board and resources').click()
   await expect(page.getByText('View MakerWorld collection')).toHaveAttribute(
     'href',
     'https://makerworld.com/en/collections/45253849-catan',
@@ -59,6 +82,7 @@ test('One unranked menu, official PDF first and remembered language', async ({ p
   await page.getByText('Back', { exact: true }).click()
   await expect(entries.first()).toHaveText('How to play')
   await page.getByText('Create permanent table').click()
+  await expect(content.getByRole('button', { name: 'Back' })).toBeVisible()
   await expect(page.locator('.invite button')).toHaveText(['Share link', 'Export QR'])
   await expect(page.locator('.lobby-people, .seats, input, select, hr')).toHaveCount(0)
 })
@@ -73,7 +97,16 @@ test('Joining with a printed code in another language, then releasing the seat',
   const phone = await browser.newPage({ locale: 'en-GB', viewport: { width: 320, height: 568 } })
   await phone.goto('/')
   await phone.getByText('Join a table').click()
+  const suggestion = await phone.getByLabel('Your name').inputValue()
+  expect(nicknames.en).toContain(suggestion)
+  await phone.getByRole('button', { name: 'Español' }).click()
+  expect(nicknames.es).toContain(await phone.getByLabel('Tu nombre').inputValue())
+  await phone.getByRole('button', { name: 'English' }).click()
+  await expect(phone.getByLabel('Your name')).toHaveValue(suggestion)
   await phone.getByLabel('Your name').fill('Paz')
+  await phone.getByRole('button', { name: 'Español' }).click()
+  await expect(phone.getByLabel('Tu nombre')).toHaveValue('Paz')
+  await phone.getByRole('button', { name: 'English' }).click()
   await phone.getByLabel('Table code').fill('123')
   await phone.getByRole('button', { name: 'Join table' }).click()
   await expect(phone.getByRole('alert')).toContainText('6 or 8')
@@ -84,7 +117,46 @@ test('Joining with a printed code in another language, then releasing the seat',
   await phone.getByRole('button', { name: 'Back' }).click()
   await phone.getByRole('button', { name: 'Leave', exact: true }).click()
   await expect(page.locator('.lobby-people li')).toHaveCount(1)
+  await phone.reload()
+  await phone.getByText('Join a table').click()
+  await expect(phone.getByLabel('Your name')).toHaveValue('Paz')
   await phone.close()
+})
+
+test('Hosts get a nickname, guests can resolve a collision and edited names persist', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('cc2.name', 'Host'))
+  await page.getByText('Crear mesa temporal').click()
+  const url = await page.locator('.qr-link').getAttribute('href')
+  await page.waitForFunction(() => !!localStorage.getItem('cc2.nickname'))
+  const name = await page.evaluate(() => localStorage.getItem('cc2.nickname')!)
+  expect(nicknames.es).toContain(name)
+  const visitor = await browser.newPage({ locale: 'es-ES' })
+  await visitor.goto(url!)
+  await visitor.getByLabel('Tu nombre').fill(name)
+  await visitor.getByRole('button', { name: 'Unirme' }).click()
+  await expect(visitor.getByRole('alert')).toContainText('en uso')
+  const different = await visitor.getByLabel('Tu nombre').inputValue()
+  expect(nicknames.es).toContain(different)
+  expect(different).not.toBe(name)
+  await visitor.getByRole('button', { name: 'Unirme' }).click()
+  await page.getByText(/Ver mesa/).click()
+  await expect(page.locator('.lobby-people li').first()).toContainText(name)
+  await page.getByRole('button', { name: 'Cambiar mi nombre' }).click()
+  await page.getByLabel('Nombre en la mesa').fill('Nuria')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(visitor.locator('.lobby-people li').first()).toContainText('Nuria')
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await page.getByRole('button', { name: 'Cerrar la mesa', exact: true }).click()
+  await page.reload()
+  await page.getByText('Unirme a una mesa').click()
+  await expect(page.getByLabel('Tu nombre')).toHaveValue('Nuria')
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.getByLabel('Your name')).toHaveValue('Nuria')
+  await visitor.close()
 })
 
 test('An absent former guest only reopens a permanent table after explicit confirmation', async ({

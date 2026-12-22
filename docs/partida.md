@@ -1,6 +1,6 @@
 # Una partida en la mesa
 
-Juega con el tablero físico y un móvil por persona. Cada jugador ve su mano. Todos ven el turno, la tirada, los nombres y cuántas cartas de desarrollo conserva cada persona. Si solo quieres probarlo, entra en **Cómo jugar → Probar un turno**. La primera tirada de la prueba suma 7. Las tiradas de una partida real son aleatorias.
+Juega con el tablero físico y un móvil por persona. Cada jugador ve su mano. Todos ven el turno, la tirada, los nombres y cuántas cartas de desarrollo conserva cada persona. Si solo quieres probarlo, entra en **Cómo jugar → Turno de prueba**. La primera tirada de la prueba suma 7. Las tiradas de una partida real son aleatorias.
 
 ## Reglamento oficial
 
@@ -19,6 +19,8 @@ En la [colección de MakerWorld](https://makerworld.com/en/collections/45253849-
 El móvil sustituye a los dos dados, el mazo de 25 cartas de desarrollo y la hoja de puntos. Las fichas se cobran, se intercambian y se gastan a mano.
 
 ## Abrir una mesa
+
+La primera vez verás un apodo al azar que puedes cambiar. Al entrar o guardar un cambio con el lápiz, el navegador recuerda el nombre para la próxima partida. Si ya hay alguien en la mesa con ese nombre, verás otra sugerencia antes de entrar. Los nombres se conservan al cambiar de idioma. En otro navegador o tras borrar los datos del sitio tendrás que elegir de nuevo.
 
 **Permanente** genera un QR y su enlace. No pide nombres ni reserva asientos. Puedes compartirlo, imprimirlo y guardarlo en la caja. Al abrir ese enlace más tarde, el primero en entrar con su nombre será el anfitrión. Cerrada la sesión, el mismo QR sirve otra vez. Para imprimirlo, usa una dirección estable que todos puedan abrir.
 

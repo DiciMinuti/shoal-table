@@ -12,7 +12,11 @@ export function Guide({ back, practice, print, showPrint }: Props) {
   const { lang, t } = useLocale()
   return (
     <Page
-      title={print ? t('Qué imprimir', 'What to print') : t('Cómo jugar', 'How to play')}
+      title={
+        print
+          ? t('Imprimir tablero y recursos', 'Print board and resources')
+          : t('Cómo jugar', 'How to play')
+      }
       onClose={back}
       className="simple"
     >
@@ -42,8 +46,8 @@ export function Guide({ back, practice, print, showPrint }: Props) {
           <Picture kind="rules" />
           <p>
             {t(
-              'Jugad con el tablero y un móvil por persona. Gana quien llegue a 10 puntos en su turno.',
-              'Play on your board with one phone per person. Reach 10 points on your turn to win.',
+              'Si ya tenéis tablero, fichas y recursos, solo os falta un móvil por jugador. La app se encarga de las cartas de desarrollo, los dados, los turnos y la puntuación.',
+              'Got a board, pieces and resources? All you need is one phone per player. The app handles development cards, dice rolls, turns and scoring.',
             )}
           </p>
           <div className="stack">
@@ -55,15 +59,15 @@ export function Guide({ back, practice, print, showPrint }: Props) {
               rel="noopener noreferrer"
             >
               <FileDown />
-              {t('Reglamento oficial (PDF)', 'Official rules (PDF)')}
+              {t('Reglamento oficial del juego', 'Official game rules')}
             </a>
             <button className="btn" onClick={practice}>
               <Dices />
-              {t('Probar un turno', 'Try a turn')}
+              {t('Turno de prueba', 'Practice turn')}
             </button>
             <button className="btn" onClick={showPrint}>
               <Boxes />
-              {t('Qué imprimir', 'What to print')}
+              {t('Imprimir tablero y recursos', 'Print board and resources')}
             </button>
           </div>
         </>

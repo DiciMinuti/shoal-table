@@ -24,6 +24,8 @@ Los códigos temporales tienen seis caracteres. El anfitrión reserva un asiento
 
 Cada sesión tiene una identidad aleatoria y una versión creciente. Las credenciales personales no forman parte del enlace. El navegador guarda la clave de su asiento, el código y el nombre. El del anfitrión guarda además el estado completo. Cerrar la mesa elimina el guardado de las personas conectadas. Un invitado desconectado que conserve el registro de una mesa anterior puede abrir otra partida de forma explícita una vez terminada aquella.
 
+El nombre para futuras partidas se guarda aparte en `cc2.nickname`. Una entrada aceptada o un cambio de nombre confirmado actualiza esa preferencia. Volver a una partida anterior conserva la identidad de ese asiento. El turno de prueba, las invitaciones sin abrir y las entradas rechazadas no guardan un nombre. Al migrar desde `cc2.name` se conservan los nombres anteriores salvo los antiguos valores predeterminados «Host» y «Anfitrión».
+
 ## Conexión y privacidad
 
 - `npm run dev` usa el servidor local de Vite y un canal WebSocket en el mismo origen.

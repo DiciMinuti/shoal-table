@@ -1,3 +1,9 @@
+@font-face {
+  font-family: Cinzel;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2') format('woff2');
+}
 .dawn {
   pointer-events: none;
   position: fixed;
@@ -46,7 +52,7 @@
 .dawn .birds {
   width: min(10vw, 16svh);
   height: auto;
-  left: 29%;
+  left: min(29%, 50% - 38svh);
   top: 15.5%;
   color: #821c1d;
   animation: drift 24s ease-in-out infinite alternate;
@@ -89,6 +95,30 @@
   min-height: 100svh;
   padding: 90px max(16px, env(safe-area-inset-right)) max(6.7svh, var(--bottom))
     max(16px, env(safe-area-inset-left));
+}
+.wordmark {
+  position: absolute;
+  top: 22.4svh;
+  transform: translateY(-50%);
+  text-align: center;
+  font:
+    800 min(11.8svh, 20vw)/0.88 Cinzel,
+    Georgia,
+    serif;
+  letter-spacing: 0.026em;
+  padding-left: 0.026em;
+  color: #971b18;
+  text-shadow: 0 0.015em 0 #ffed9bbf;
+  white-space: nowrap;
+}
+.wordmark span {
+  display: block;
+  font-size: 0.235em;
+  letter-spacing: 0.285em;
+  padding-left: 0.285em;
+  margin-top: 0.44em;
+  font-weight: 750;
+  color: #761916;
 }
 .top-lang {
   position: absolute;
@@ -148,6 +178,10 @@
   }
 }
 @media (max-aspect-ratio: 1/1) {
+  .wordmark {
+    top: max(25svh, 39.5svh - 32vw);
+    font-size: min(11svh, 20vw);
+  }
   .dawn .sun {
     width: min(30svh, 64vw);
   }
@@ -157,9 +191,9 @@
     transform: translateX(-50%);
   }
   .dawn .birds {
-    left: 10%;
-    width: 19vw;
-    top: 14.5%;
+    left: 6%;
+    width: 16vw;
+    top: 12%;
   }
   .dawn .village {
     left: 83%;
@@ -195,14 +229,19 @@
     right: 6vw;
   }
 }
-@media (max-height: 650px) and (min-width: 650px) {
+@media (max-height: 650px) and (min-width: 650px),
+  (max-height: 440px) and (orientation: landscape) {
   .home {
     padding: 68px max(16px, env(safe-area-inset-right)) max(4.5svh, var(--bottom))
       max(16px, env(safe-area-inset-left));
   }
   .home-menu {
     gap: clamp(7px, 2svh, 13px);
-    width: min(70%, 370px);
+    width: min(85%, 370px);
+  }
+  .wordmark {
+    top: 19.5svh;
+    font-size: min(11.5svh, 10vw);
   }
   .menu-row {
     font-size: clamp(16px, 2.4vw, 23px);
@@ -223,7 +262,8 @@
     left: 4%;
   }
 }
-@media (max-height: 600px) and (max-width: 649px) {
+@media (max-height: 600px) and (max-width: 649px) and (min-height: 441px),
+  (max-height: 440px) and (orientation: portrait) {
   .home-menu {
     gap: 9px;
   }
@@ -238,5 +278,11 @@
     left: 4%;
     font-size: 14px;
     padding-inline: 12px;
+  }
+}
+@media (max-width: 649px) and (max-height: 440px) and (orientation: landscape) {
+  .resume {
+    font-size: 13px;
+    padding-inline: 10px;
   }
 }

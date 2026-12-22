@@ -13,7 +13,9 @@ export function Home({ choose, resume }: { choose: (s: Choice) => void; resume?:
   ] as const
   return (
     <main className="home">
-      <h1 className="sr">Catan Companion</h1>
+      <h1 className="wordmark">
+        CATAN <span>COMPANION</span>
+      </h1>
       <div className="top-lang">
         <LanguageSwitch />
       </div>
