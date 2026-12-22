@@ -105,8 +105,8 @@ function Guide() {
             beginner map
           </a>{' '}
           for positions or{' '}
-          <a href="/tokens.html" target="_blank">
-            print spare markers
+          <a href="/first-game.pdf" target="_blank">
+            print the one-page guide and spare markers (PDF)
           </a>
           .
         </p>

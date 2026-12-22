@@ -139,3 +139,24 @@ test('one phone switches seats privately, undo restores the prior turn', () => {
   s.undo()
   assert.equal(s.v?.seat, 0)
 })
+
+test('four players can use a harbor, collect a harvest and call a monopoly', () => {
+  let t = create('ABC234', 'A', key(1))
+  for (const i of [2, 3, 4]) join(t, String(i), key(i))
+  assert.throws(() => join(t, 'E', key(5)))
+  t = move(t, 0, { type: 'start' })
+  t = move(t, 0, {
+    type: 'deal',
+    rows: [[2, 1, 0, 0, 0], ...Array.from({ length: 3 }, () => [0, 0, 1, 1, 0])],
+  })
+  t.phase = 'play'
+  t.players[0].dev[2] = 1
+  t = move(t, 0, { type: 'use', item: 2, get: [0, 0, 0, 0, 2] })
+  t = move(t, 0, { type: 'port', give: [2, 0, 0, 0, 0], get: [0, 0, 0, 1, 0] })
+  t = move(t, 0, { type: 'end' })
+  t.players[1].dev[3] = 1
+  t = move(t, 1, { type: 'use', item: 3, who: 3 })
+  assert.equal(t.players[1].hand[3], 4)
+  assert.equal(t.players[0].hand[3], 0)
+  checkSupply(t)
+})

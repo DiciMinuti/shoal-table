@@ -41,7 +41,6 @@ export class Session {
   pending = false
   timer?: ReturnType<typeof setTimeout>
   generation = 0
-  last = 0
   constructor(
     public save: Save,
     public update: () => void,
@@ -147,7 +146,7 @@ export class Session {
         }
         const c = (this.uplink = peer.connect(id, { reliable: true, serialization: 'json' }))
         const greet = () => {
-          if (!c.open || gen !== this.generation || this.status === 'Connected') return
+          if (!c.open || gen !== this.generation || this.status !== 'Connecting…') return
           c.send({ name: this.save.name, key: this.save.key })
           setTimeout(greet, 2200)
         }
@@ -157,7 +156,10 @@ export class Session {
           clearTimeout(this.timer)
           this.pending = false
           if (msg.error) {
-            if (!this.v) unavailable()
+            if (!this.v) {
+              unavailable()
+              c.close()
+            }
             this.fail(msg.error)
             return
           }

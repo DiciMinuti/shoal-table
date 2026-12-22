@@ -1,6 +1,6 @@
 # Shoal
 
-**[Open Shoal](https://shoal-table.vercel.app/)** · [Print paper markers](https://shoal-table.vercel.app/tokens.html) · [Official rules](https://www.catan.com/understand-catan/game-rules)
+**[Open Shoal](https://shoal-table.vercel.app/)** · [First game and paper markers (PDF)](https://shoal-table.vercel.app/first-game.pdf) · [Official rules](https://www.catan.com/understand-catan/game-rules)
 
 Shoal is an unofficial phone companion for playing CATAN around a physical board. It started with a 3D print and a missing deck of cards. Put the pieces on the table and let the phones handle the bookkeeping.
 
